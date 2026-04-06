@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Cafe Lazika Franchise Landing
 
-## Getting Started
+Single-page franchise website for `cafelazika.com`, built with:
 
-First, run the development server:
+- Next.js (App Router) + TypeScript
+- Tailwind CSS + shadcn/ui
+- Framer Motion
+- Zod validation
+- Cloudflare Turnstile spam protection
+- Resend email notifications
+
+## Local Development
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Configure env vars:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Form Flow
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`/api/franchise` validates payloads with Zod, verifies Turnstile, then:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Sends email notification via Resend (if configured)
+2. Sends backup webhook copy (for Sheets/CRM) when `FRANCHISE_BACKUP_WEBHOOK_URL` is set
 
-## Learn More
+## Build Phases + Quality Checkpoints
 
-To learn more about Next.js, take a look at the following resources:
+1. **Core stack setup**
+   - Next.js app scaffolded
+   - shadcn + motion + validation dependencies installed
+2. **Single-page UI build**
+   - Hero, story, franchise value, process, FAQ, contact sections
+   - Mobile-first responsive layout and sticky header CTA
+3. **Lead capture flow**
+   - Franchise form fields, consent, inline validation
+   - Server-side validation and anti-spam verification
+4. **Analytics**
+   - Optional GA4 and Meta Pixel scripts
+   - Conversion events for form lifecycle
+5. **Launch readiness**
+   - Run lint/build checks
+   - Verify performance and accessibility in Lighthouse
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Recommended Launch Targets
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Lighthouse performance (mobile): `>= 90`
+- Accessibility: `>= 90`
+- First visual load around `<= 2.5s` on 4G
+- Form submission success rate: `>= 99%`

@@ -1,0 +1,85 @@
+{
+  "site": {
+    "name": "Cafe Lazika",
+    "tagline": "Crafted coffee culture, built for growth.",
+    "description": "Cafe Lazika blends elevated coffee experiences with an operational model designed for modern franchise partners."
+  },
+  "navigation": [
+    { "label": "Story", "href": "#story" },
+    { "label": "Franchise", "href": "#franchise" },
+    { "label": "Process", "href": "#process" },
+    { "label": "FAQ", "href": "#faq" },
+    { "label": "Contact", "href": "#contact" }
+  ],
+  "hero": {
+    "headline": "Bring the Cafe Lazika experience to your city.",
+    "subheadline": "A modern cafe franchise concept built on premium quality, warm hospitality, and a scalable playbook.",
+    "primaryCta": "Request Franchise Info",
+    "secondaryCta": "View Franchise Benefits",
+    "stats": [
+      { "label": "Years of Craft", "value": "10+" },
+      { "label": "Signature Recipes", "value": "40+" },
+      { "label": "Support Teams", "value": "24/7" }
+    ]
+  },
+  "story": {
+    "title": "Rooted in craft, designed for modern operators.",
+    "body": "From bean sourcing and menu innovation to atmosphere and service rituals, every part of Cafe Lazika is designed to create repeat customer love and strong unit economics."
+  },
+  "franchiseBenefits": [
+    {
+      "title": "Brand + Design System",
+      "description": "Launch with a cohesive brand kit, interior guidance, and premium customer experience standards."
+    },
+    {
+      "title": "Operational Playbook",
+      "description": "Documented procedures for setup, staffing, quality control, and daily execution."
+    },
+    {
+      "title": "Training + Opening Support",
+      "description": "Hands-on support from pre-launch to opening day with continuous post-launch check-ins."
+    },
+    {
+      "title": "Growth Marketing",
+      "description": "Templates and strategic support for local campaigns, social presence, and launch activations."
+    }
+  ],
+  "processSteps": [
+    {
+      "title": "Discovery Call",
+      "description": "We align on your target market, investment expectations, and growth goals."
+    },
+    {
+      "title": "Qualification + Planning",
+      "description": "We review location feasibility and share a tailored operating and launch roadmap."
+    },
+    {
+      "title": "Agreement + Buildout",
+      "description": "You receive build and branding guidelines with direct support through setup."
+    },
+    {
+      "title": "Launch + Scale",
+      "description": "Open with confidence and scale with ongoing performance and marketing support."
+    }
+  ],
+  "faq": [
+    {
+      "question": "What investment range is expected?",
+      "answer": "Investment varies by city and store format. Share your target market in the form and our team will provide tailored guidance."
+    },
+    {
+      "question": "Do I need prior cafe experience?",
+      "answer": "No. Operational and training support are built for both experienced and first-time hospitality operators."
+    },
+    {
+      "question": "How long does launch usually take?",
+      "answer": "From agreement to launch, timelines often range between 3 and 6 months depending on local approvals and buildout."
+    }
+  ],
+  "contact": {
+    "title": "Start your Cafe Lazika franchise conversation.",
+    "subtitle": "Tell us about your market and goals. Our franchise team will reach out with next steps.",
+    "consentLabel": "I agree to be contacted about franchise opportunities and accept the privacy policy.",
+    "privacyHref": "/privacy"
+  }
+}

@@ -1,65 +1,183 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { ContactSection } from "@/components/sections/contact-section";
+import { ImageMarquee } from "@/components/image-marquee";
+import { SiteHeader } from "@/components/site-header";
+import {
+  istanbulCarouselImages,
+  productCollectionItems,
+  rizeCarouselImages,
+} from "@/lib/site-images";
+import { copyByLocale, type Locale } from "@/lib/translations";
 
 export default function Home() {
+  const [locale, setLocale] = useState<Locale>("tr");
+  const copy = useMemo(() => copyByLocale[locale], [locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "tr" ? "tr" : "en";
+  }, [locale]);
+
+  const rizeMarqueeItems = useMemo(
+    () =>
+      rizeCarouselImages.map((img, i) => ({
+        src: img.src,
+        alt: `Cafe Lazika Rize — ${i + 1}`,
+      })),
+    [],
+  );
+
+  const istanbulMarqueeItems = useMemo(
+    () =>
+      istanbulCarouselImages.map((img, i) => ({
+        src: img.src,
+        alt:
+          locale === "tr"
+            ? `Cafe Lazika İstanbul — ${i + 1}`
+            : `Cafe Lazika Istanbul — ${i + 1}`,
+      })),
+    [locale],
+  );
+
+  const productMarqueeItems = useMemo(
+    () =>
+      productCollectionItems.map((item) => ({
+        src: item.src,
+        alt: locale === "tr" ? item.titleTr : item.titleEn,
+        caption: locale === "tr" ? item.titleTr : item.titleEn,
+        href: item.collectionHref,
+        linkAriaLabel:
+          locale === "tr"
+            ? `${item.titleTr} — lazika.com.tr koleksiyonunu yeni sekmede aç`
+            : `Open ${item.titleEn} collection on lazika.com.tr in a new tab`,
+      })),
+    [locale],
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <div id="cafelazika-liquid-snapshot" className="min-h-screen bg-[#f3f1e8] text-[#2b3e1e]">
+      <SiteHeader locale={locale} onLocaleChange={setLocale} />
+
+      <main className="relative z-0 pt-[10.5rem] md:pt-28 lg:pt-24">
+        <section className="relative overflow-hidden bg-[#c8e3f3]">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-90 motion-reduce:animate-none hero-mesh"
+            aria-hidden
+          />
+          <div className="relative mx-auto max-w-6xl px-6 py-16 md:px-10 md:py-24">
+            <h1 className="font-heading text-3xl text-[#4f7527] md:text-5xl">{copy.heroTagline}</h1>
+            <p className="mt-6 max-w-4xl text-lg leading-relaxed text-[#375224] md:text-xl">
+              {copy.heroIntro}
+            </p>
+            <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#375224] md:text-lg">
+              {copy.heroFresh}
+            </p>
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="#basvuru"
+              className="group mt-8 inline-flex rounded-full bg-[#5c7f2f] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_24px_-6px_rgba(60,90,35,0.55)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:bg-[#4f6e28] hover:shadow-[0_14px_32px_-8px_rgba(60,90,35,0.5)] active:translate-y-0 motion-reduce:transform-none"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              <span className="relative">{copy.heroCta}</span>
+            </a>
+          </div>
+          <div className="h-20 w-full bg-[radial-gradient(circle_at_20%_20%,#ffd37a_0_15%,transparent_17%),radial-gradient(circle_at_55%_40%,#a7d06b_0_12%,transparent_14%),radial-gradient(circle_at_80%_55%,#f09c4e_0_14%,transparent_16%)]" />
+        </section>
+
+        <section className="bg-[#eef5df] px-6 py-16 md:px-10">
+          <div className="mx-auto max-w-3xl space-y-14">
+            <div>
+              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyTastyTitle}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyTastyText}</p>
+            </div>
+            <div>
+              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyTeaTitle}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyTeaText}</p>
+            </div>
+            <div>
+              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyRegionalTitle}</h2>
+              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyRegionalText}</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="istanbul" className="bg-[#f3f1e8] px-6 py-16 md:px-10">
+          <div className="mx-auto max-w-5xl text-center">
+            <h2 className="font-heading text-4xl text-[#4f7527] md:text-5xl">{copy.menu.istanbul}</h2>
+            <p className="mt-4 text-2xl font-bold text-[#2b3e1e]">{copy.istanbulTitle}</p>
+            <p className="mx-auto mt-4 max-w-3xl text-[#4f5f3f]">{copy.istanbulText}</p>
+          </div>
+          <div className="relative left-1/2 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
+            <ImageMarquee
+              items={istanbulMarqueeItems}
+              objectPosition="bottom"
+              ariaLabel={locale === "tr" ? "İstanbul şubesi görselleri" : "Istanbul branch photos"}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          </div>
+        </section>
+
+        <section id="rize" className="bg-[#d8e8bd] px-6 py-16 md:px-10">
+          <div className="mx-auto max-w-5xl">
+            <h2 className="font-heading text-4xl text-[#4f7527] md:text-5xl">{copy.menu.rize}</h2>
+            <p className="mt-3 text-xl font-semibold text-[#2b3e1e]">{copy.rizeTitle}</p>
+            <p className="mt-5 text-lg leading-relaxed text-[#3f5330]">{copy.rizeText}</p>
+            <p className="mt-6 text-base text-[#3f5330]">
+              {copy.rizeInstagramLead}{" "}
+              <a
+                href={copy.rizeInstagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#4f7527] underline underline-offset-4 transition hover:opacity-80"
+              >
+                {copy.rizeInstagramHandle}
+              </a>
+            </p>
+          </div>
+          <div className="relative left-1/2 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
+            <ImageMarquee
+              items={rizeMarqueeItems}
+              ariaLabel={locale === "tr" ? "Rize şubesi görselleri" : "Rize branch photos"}
+            />
+          </div>
+        </section>
+
+        <section id="urunler" className="bg-[#f3f1e8] px-6 py-16 md:px-10">
+          <div className="mx-auto max-w-6xl">
+            <h2 className="mb-8 text-center font-heading text-4xl text-[#4f7527] md:text-5xl">
+              {copy.urunlerTitle}
+            </h2>
+          </div>
+          <div className="relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
+            <ImageMarquee
+              items={productMarqueeItems}
+              secondsPerImage={3.5}
+              ariaLabel={locale === "tr" ? "Ürün koleksiyonları" : "Product collections"}
+            />
+          </div>
+        </section>
+
+        <ContactSection
+          applicationHeading={copy.applicationHeading}
+          applicationBody={copy.applicationBody}
+          applicationFooter={copy.applicationFooter}
+          contactPhoneDisplay={copy.contactPhoneDisplay}
+          contactPhoneHref={copy.contactPhoneHref}
+          contactEmails={copy.contactEmails}
+          title={copy.formTitle}
+          subtitle={copy.formSubtitle}
+          consentLabel={copy.formLabels.consent}
+          privacyHref="/privacy"
+          labels={copy.formLabels}
+          placeholders={copy.formPlaceholders}
+          investmentOptions={copy.investmentLabels}
+        />
       </main>
+
+      <footer className="bg-[#5a7e2c] px-6 py-8 text-white md:px-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm md:flex-row">
+          <p>© {new Date().getFullYear()} Cafe Lazika</p>
+          <p>{copy.footer}</p>
+        </div>
+      </footer>
     </div>
   );
 }
