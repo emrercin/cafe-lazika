@@ -27,6 +27,7 @@ export function LiquidGlHeaderPill({
     if (!html2canvasReady || !liquidGlScriptReady) return;
 
     let cancelled = false;
+    let raf = 0;
 
     const run = () => {
       if (cancelled) return;
@@ -38,6 +39,7 @@ export function LiquidGlHeaderPill({
       if (!snap || !target || !document.body.contains(target)) return;
 
       try {
+        window.liquidGL.dispose?.();
         window.liquidGL({
           snapshot: "#cafelazika-liquid-snapshot",
           target: "#cafelazika-header-liquid-gl",
@@ -64,10 +66,12 @@ export function LiquidGlHeaderPill({
       }
     };
 
-    requestAnimationFrame(run);
+    raf = requestAnimationFrame(run);
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(raf);
+      window.liquidGL.dispose?.();
     };
   }, [html2canvasReady, liquidGlScriptReady]);
 

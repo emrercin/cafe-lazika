@@ -22,6 +22,7 @@ export type LiquidGLOptions = {
 type LiquidGLFn = ((options?: LiquidGLOptions) => LiquidGLLensInstance | LiquidGLLensInstance[] | undefined) & {
   registerDynamic: (elements: string | Element | Element[]) => void;
   syncWith: (config?: object) => object;
+  dispose: () => void;
 };
 
 declare global {

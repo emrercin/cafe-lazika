@@ -122,6 +122,7 @@
       if (!this.snapshotTarget) this.snapshotTarget = document.body;
 
       this._isScrolling = false;
+      this._scrollRafId = null;
       let lastScrollY = window.scrollY;
       let scrollTimeout;
       const scrollCheck = () => {
@@ -133,9 +134,9 @@
             this._isScrolling = false;
           }, 200);
         }
-        requestAnimationFrame(scrollCheck);
+        this._scrollRafId = requestAnimationFrame(scrollCheck);
       };
-      requestAnimationFrame(scrollCheck);
+      this._scrollRafId = requestAnimationFrame(scrollCheck);
 
       const onResize = debounce(() => {
         if (this._capturing || this._isScrolling) return;
@@ -157,10 +158,12 @@
         this.lenses.forEach((l) => l.updateMetrics());
         this.captureSnapshot();
       }, 250);
-      window.addEventListener("resize", onResize, { passive: true });
+      this._debouncedResize = onResize;
+      window.addEventListener("resize", this._debouncedResize, { passive: true });
 
       if ("ResizeObserver" in window) {
-        new ResizeObserver(onResize).observe(this.snapshotTarget);
+        this._snapshotResizeObs = new ResizeObserver(onResize);
+        this._snapshotResizeObs.observe(this.snapshotTarget);
       }
 
       /* --------------------------------------------------
@@ -208,7 +211,8 @@
         typeof ImageBitmap !== "undefined";
 
       if (this._workerEnabled) {
-        const workerSrc = `
+        try {
+          const workerSrc = `
           /* dynamic-element worker (runs in its own thread) */
           self.onmessage = async (e) => {
             const { id, width, height, snap, dyn } = e.data;
@@ -222,32 +226,39 @@
             self.postMessage({ id, bmp }, [bmp]);
           };
         `;
-        const blob = new Blob([workerSrc], { type: "application/javascript" });
-        this._dynWorker = new Worker(URL.createObjectURL(blob), {
-          type: "module",
-        });
+          const blob = new Blob([workerSrc], { type: "application/javascript" });
+          const workerUrl = URL.createObjectURL(blob);
+          this._dynWorker = new Worker(workerUrl, {
+            type: "module",
+          });
+          this._dynWorkerUrl = workerUrl;
 
-        this._dynJobs = new Map();
+          this._dynJobs = new Map();
 
-        this._dynWorker.onmessage = (e) => {
-          const { id, bmp } = e.data;
-          const meta = this._dynJobs.get(id);
-          if (!meta) return;
-          this._dynJobs.delete(id);
+          this._dynWorker.onmessage = (e) => {
+            const { id, bmp } = e.data;
+            const meta = this._dynJobs.get(id);
+            if (!meta) return;
+            this._dynJobs.delete(id);
 
-          const { x, y, w, h } = meta;
-          const gl = this.gl;
-          gl.bindTexture(gl.TEXTURE_2D, this.texture);
-          gl.texSubImage2D(
-            gl.TEXTURE_2D,
-            0,
-            x,
-            y,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            bmp
-          );
-        };
+            const { x, y, w, h } = meta;
+            const gl = this.gl;
+            gl.bindTexture(gl.TEXTURE_2D, this.texture);
+            gl.texSubImage2D(
+              gl.TEXTURE_2D,
+              0,
+              x,
+              y,
+              gl.RGBA,
+              gl.UNSIGNED_BYTE,
+              bmp
+            );
+          };
+        } catch (e) {
+          console.warn("liquidGL: Worker unavailable (CSP/Safari); using main-thread path.", e);
+          this._dynWorker = null;
+          this._workerEnabled = false;
+        }
       }
     }
 
@@ -2143,5 +2154,75 @@
     }
 
     return { lenis, locomotiveScroll: loco };
+  };
+
+  /* --------------------------------------------------
+   *  Teardown (React Strict Mode / route changes): clears singleton so the next
+   *  init starts fresh; stops rAF loops that would otherwise keep running.
+   * ------------------------------------------------*/
+  window.liquidGL.dispose = function () {
+    const renderer = window.__liquidGLRenderer__;
+    if (!renderer) return;
+
+    if (renderer._scrollRafId != null) {
+      cancelAnimationFrame(renderer._scrollRafId);
+      renderer._scrollRafId = null;
+    }
+
+    if (renderer._rafId != null) {
+      cancelAnimationFrame(renderer._rafId);
+      renderer._rafId = null;
+    }
+
+    try {
+      renderer._dynWorker?.terminate();
+    } catch (e) {}
+
+    try {
+      if (renderer._dynWorkerUrl) {
+        URL.revokeObjectURL(renderer._dynWorkerUrl);
+        renderer._dynWorkerUrl = null;
+      }
+    } catch (e) {}
+
+    if (renderer.lenses && renderer.lenses.length) {
+      renderer.lenses.forEach((ln) => {
+        try {
+          ln._sizeObs?.disconnect();
+        } catch (e) {}
+        if (ln._shadowSyncFn) {
+          try {
+            window.removeEventListener("resize", ln._shadowSyncFn, {
+              passive: true,
+            });
+          } catch (e) {}
+        }
+        ln._shadowEl?.remove();
+      });
+      renderer.lenses.length = 0;
+    }
+
+    try {
+      if (renderer._debouncedResize) {
+        window.removeEventListener("resize", renderer._debouncedResize, {
+          passive: true,
+        });
+      }
+    } catch (e) {}
+
+    try {
+      renderer._snapshotResizeObs?.disconnect();
+    } catch (e) {}
+
+    renderer.canvas?.remove();
+
+    document.getElementById("liquid-gl-dynamic-styles")?.remove();
+
+    try {
+      const ext = renderer.gl?.getExtension("WEBGL_lose_context");
+      ext?.loseContext();
+    } catch (e) {}
+
+    delete window.__liquidGLRenderer__;
   };
 })();
