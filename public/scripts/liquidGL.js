@@ -92,7 +92,7 @@
   class liquidGLRenderer {
     constructor(snapshotSelector, snapshotResolution = 1.0) {
       this.canvas = document.createElement("canvas");
-      this.canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;`;
+      this.canvas.style.cssText = `position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;transform:translateZ(0);-webkit-transform:translateZ(0);`;
       this.canvas.setAttribute("data-liquid-ignore", "");
       document.body.appendChild(this.canvas);
 
@@ -139,9 +139,21 @@
       this._scrollRafId = requestAnimationFrame(scrollCheck);
 
       const onResize = debounce(() => {
-        if (this._capturing || this._isScrolling) return;
+        /* Always sync GL backing store + lens rects to the current viewport.
+         * Previously we bailed when _isScrolling was true, which skipped _resizeCanvas entirely —
+         * that left the WebGL surface the wrong size until something else forced layout (e.g. DevTools). */
+        this._resizeCanvas();
+        this.lenses.forEach((l) => l.updateMetrics());
+        if (this.texture) {
+          this.render();
+        }
 
-        if (window.visualViewport && window.visualViewport.scale !== 1) {
+        const skipHeavySnapshot =
+          this._capturing ||
+          this._isScrolling ||
+          (window.visualViewport && window.visualViewport.scale !== 1);
+
+        if (skipHeavySnapshot) {
           return;
         }
 
@@ -154,12 +166,17 @@
           }
         });
 
-        this._resizeCanvas();
-        this.lenses.forEach((l) => l.updateMetrics());
         this.captureSnapshot();
       }, 250);
       this._debouncedResize = onResize;
       window.addEventListener("resize", this._debouncedResize, { passive: true });
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener(
+          "resize",
+          this._debouncedResize,
+          { passive: true }
+        );
+      }
 
       if ("ResizeObserver" in window) {
         this._snapshotResizeObs = new ResizeObserver(onResize);
@@ -2207,6 +2224,13 @@
         window.removeEventListener("resize", renderer._debouncedResize, {
           passive: true,
         });
+        if (window.visualViewport) {
+          window.visualViewport.removeEventListener(
+            "resize",
+            renderer._debouncedResize,
+            { passive: true }
+          );
+        }
       }
     } catch (e) {}
 

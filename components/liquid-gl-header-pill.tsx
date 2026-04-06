@@ -61,6 +61,37 @@ export function LiquidGlHeaderPill({
             },
           },
         });
+
+        /* Viewport + font metrics often settle after first paint; without this the GL surface can stay
+         * mis-sized until something forces layout (DevTools, hover repaint). */
+        const bumpLiquidGlLayout = () => {
+          if (cancelled) return;
+          const renderer = window.__liquidGLRenderer__ as
+            | {
+                _resizeCanvas?: () => void;
+                lenses?: Array<{ updateMetrics?: () => void }>;
+                texture?: unknown;
+                render?: () => void;
+                captureSnapshot?: () => unknown;
+              }
+            | undefined;
+          if (!renderer) return;
+          renderer._resizeCanvas?.();
+          renderer.lenses?.forEach((l) => l.updateMetrics?.());
+          if (renderer.texture) renderer.render?.();
+        };
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bumpLiquidGlLayout();
+            void document.fonts.ready.then(() => {
+              bumpLiquidGlLayout();
+              void (
+                window.__liquidGLRenderer__ as { captureSnapshot?: () => unknown } | undefined
+              )?.captureSnapshot?.();
+            });
+          });
+        });
       } catch (e) {
         console.error("liquidGL init failed", e);
       }
