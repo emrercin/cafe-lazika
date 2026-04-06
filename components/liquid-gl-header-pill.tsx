@@ -28,6 +28,8 @@ export function LiquidGlHeaderPill({
 
     let cancelled = false;
     let raf = 0;
+    let tLate: number | undefined;
+    let tImages: number | undefined;
 
     const run = () => {
       if (cancelled) return;
@@ -54,6 +56,28 @@ export function LiquidGlHeaderPill({
           tilt: false,
           magnify: 1,
         });
+
+        /* Production: React runs this effect once. liquidGL’s first html2canvas often finishes before
+         * webfonts + Next/Image layout settle, so the GL texture and lens UVs are wrong until something
+         * forces a reflow — opening DevTools fires `resize` and liquidGL’s debounced handler recaptures.
+         * Dev runs Strict Mode (mount → dispose → mount), so the second init usually wins. Synthetic
+         * resize + late timers mirror that without depending on the inspector. */
+        const syncLayout = () => {
+          if (cancelled) return;
+          window.dispatchEvent(new Event("resize"));
+        };
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(syncLayout);
+        });
+        void document.fonts.ready.then(syncLayout);
+        if (document.readyState === "complete") {
+          syncLayout();
+        } else {
+          window.addEventListener("load", syncLayout, { once: true });
+        }
+        tLate = window.setTimeout(syncLayout, 600);
+        tImages = window.setTimeout(syncLayout, 2000);
       } catch (e) {
         console.error("liquidGL init failed", e);
       }
@@ -64,6 +88,8 @@ export function LiquidGlHeaderPill({
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      if (tLate !== undefined) window.clearTimeout(tLate);
+      if (tImages !== undefined) window.clearTimeout(tImages);
       window.liquidGL.dispose?.();
     };
   }, [html2canvasReady, liquidGlScriptReady]);
