@@ -21,6 +21,17 @@
   }
 
   /**
+   * Inline opacity from style.opacity. Empty → 1 (default visible).
+   * The string "0" must not use `(val || 1)` — in JS "0" is truthy, which broke
+   * React Strict Mode remounts after dispose left opacity stuck at 0.
+   */
+  function liquidGLParseBaseOpacity(styleOpacity) {
+    if (styleOpacity === "" || styleOpacity == null) return 1;
+    const n = parseFloat(styleOpacity);
+    return Number.isFinite(n) ? n : 1;
+  }
+
+  /**
    * html2canvas 1.4.1 default renderer runs parseTree() and its color parser does not
    * support oklab/oklch (Tailwind v4). We use foreignObjectRendering so the browser
    * rasterizes the clone natively (skips parseTree). parseBackgroundColor() still
@@ -1644,7 +1655,7 @@
     /* ----------------------------- */
     _reveal() {
       if (this.revealTypeIndex === 0) {
-        this.el.style.opacity = this.originalOpacity || 1;
+        this.el.style.opacity = String(liquidGLParseBaseOpacity(this.originalOpacity));
         this.renderer.canvas.style.opacity = "1";
         this._revealProgress = 1;
         this._TriggerInit();
@@ -1663,7 +1674,8 @@
 
         this.renderer.lenses.forEach((ln) => {
           ln._revealProgress = progress;
-          ln.el.style.opacity = (ln.originalOpacity || 1) * progress;
+          const baseOp = liquidGLParseBaseOpacity(ln.originalOpacity);
+          ln.el.style.opacity = String(baseOp * progress);
           if (ln._shadowEl) {
             ln._shadowEl.style.opacity = progress;
           }
@@ -2181,6 +2193,8 @@
     const renderer = window.__liquidGLRenderer__;
     if (!renderer) return;
 
+    renderer._revealAnimating = false;
+
     if (renderer._scrollRafId != null) {
       cancelAnimationFrame(renderer._scrollRafId);
       renderer._scrollRafId = null;
@@ -2215,6 +2229,18 @@
           } catch (e) {}
         }
         ln._shadowEl?.remove();
+        /* Restore target node so React remount / re-init does not read opacity "0" as truthy base. */
+        try {
+          ln.el.style.transition = ln.originalTransition || "";
+          ln.el.style.opacity = ln.originalOpacity || "";
+          ln.el.style.pointerEvents = "";
+          ln.el.style.backdropFilter = "";
+          ln.el.style.webkitBackdropFilter = "";
+          ln.el.style.background = "";
+          ln.el.style.backgroundImage = "";
+          ln.el.style.backgroundColor = "";
+          ln.el.style.boxShadow = ln.originalShadow || "";
+        } catch (e) {}
       });
       renderer.lenses.length = 0;
     }
