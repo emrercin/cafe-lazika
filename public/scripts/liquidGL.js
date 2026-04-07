@@ -468,6 +468,22 @@
     }
 
     /* ----------------------------- */
+    /**
+     * If snapshot/upload never succeeds, lenses would otherwise stay at opacity 0 while
+     * children remain pointer-events:auto (clickable but invisible).
+     */
+    _drainPendingRevealLenses() {
+      if (!this._pendingReveal || !this._pendingReveal.length) return;
+      const pending = this._pendingReveal.slice();
+      this._pendingReveal.length = 0;
+      pending.forEach((ln) => {
+        try {
+          ln._reveal();
+        } catch (e) {}
+      });
+    }
+
+    /* ----------------------------- */
     async captureSnapshot() {
       if (this._capturing || typeof html2canvas === "undefined") return;
       this._capturing = true;
@@ -553,6 +569,7 @@
             return await attemptCapture(attempt + 1, maxAttempts, delayMs);
           } else {
             console.error("liquidGL: All snapshot attempts failed.", e);
+            this._drainPendingRevealLenses();
             return false;
           }
         } finally {
@@ -568,13 +585,19 @@
 
     /* ----------------------------- */
     _uploadTexture(srcCanvas) {
-      if (!srcCanvas) return;
+      if (!srcCanvas) {
+        this._drainPendingRevealLenses();
+        return;
+      }
 
       if (!(srcCanvas instanceof HTMLCanvasElement)) {
         const tmp = document.createElement("canvas");
         tmp.width = srcCanvas.width || 0;
         tmp.height = srcCanvas.height || 0;
-        if (tmp.width === 0 || tmp.height === 0) return;
+        if (tmp.width === 0 || tmp.height === 0) {
+          this._drainPendingRevealLenses();
+          return;
+        }
         try {
           const ctx = tmp.getContext("2d");
           ctx.drawImage(srcCanvas, 0, 0);
@@ -584,33 +607,43 @@
             "liquidGL: Unable to convert OffscreenCanvas for upload",
             e
           );
+          this._drainPendingRevealLenses();
           return;
         }
       }
 
-      if (srcCanvas.width === 0 || srcCanvas.height === 0) return;
+      if (srcCanvas.width === 0 || srcCanvas.height === 0) {
+        this._drainPendingRevealLenses();
+        return;
+      }
       this.staticSnapshotCanvas = srcCanvas;
       const gl = this.gl;
-      if (!this.texture) this.texture = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, this.texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.texImage2D(
-        gl.TEXTURE_2D,
-        0,
-        gl.RGBA,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        srcCanvas
-      );
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      try {
+        if (!this.texture) this.texture = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, this.texture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          srcCanvas
+        );
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-      this.textureWidth = srcCanvas.width;
-      this.textureHeight = srcCanvas.height;
+        this.textureWidth = srcCanvas.width;
+        this.textureHeight = srcCanvas.height;
 
-      this.render();
+        this.render();
+      } catch (e) {
+        console.error("liquidGL: texture upload / render failed", e);
+        this._drainPendingRevealLenses();
+        return;
+      }
 
       if (this._pendingReveal.length) {
         this._pendingReveal.forEach((ln) => ln._reveal());
