@@ -52,7 +52,7 @@ export function LiquidGlHeaderPill({
           frost: 2,
           shadow: true,
           specular: true,
-          reveal: "fade",
+          reveal: "none",
           tilt: false,
           magnify: 1,
         });
