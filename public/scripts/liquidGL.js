@@ -487,13 +487,8 @@
           }
           this.scaleFactor = Math.max(0.1, scale);
 
-          /* Only hide the GL canvas on the *first* upload. Later recaptures (resize, fonts, etc.) can
-           * take seconds on a tall page; keeping visibility:visible avoids the glass “vanishing” UX
-           * while html2canvas runs — the canvas is already excluded from the snapshot via ignoreElements. */
-          if (!this.texture) {
-            this.canvas.style.visibility = "hidden";
-            undos.push(() => (this.canvas.style.visibility = "visible"));
-          }
+          this.canvas.style.visibility = "hidden";
+          undos.push(() => (this.canvas.style.visibility = "visible"));
 
           const lensElements = this.lenses
             .flatMap((lens) => [lens.el, lens._shadowEl])
