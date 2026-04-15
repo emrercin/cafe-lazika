@@ -193,6 +193,13 @@
         this._snapshotResizeObs = new ResizeObserver(onResize);
         this._snapshotResizeObs.observe(this.snapshotTarget);
       }
+      this._debouncedImageRecapture = debounce(() => {
+        if (this._capturing) return;
+        this.captureSnapshot();
+      }, 180);
+      this._imageLoadCleanup = [];
+      this._trackedSnapshotImages = new WeakSet();
+      this._watchSnapshotImages();
 
       /* --------------------------------------------------
        *  Dynamic DOM elements (non-video, e.g. animating text)
@@ -214,12 +221,13 @@
       /* --------------------------------------------------
        *  Dynamic media (video) support
        * ------------------------------------------------*/
-      this._videoNodes = Array.from(
-        this.snapshotTarget.querySelectorAll("video")
-      );
-      this._videoNodes = this._videoNodes.filter((v) => !this._isIgnored(v));
+      this._videoNodes = [];
+      this._refreshVideoNodes();
+      this._taintedVideos = new WeakSet();
       this._tmpCanvas = document.createElement("canvas");
       this._tmpCtx = this._tmpCanvas.getContext("2d");
+      this._tmpCropCanvas = document.createElement("canvas");
+      this._tmpCropCtx = this._tmpCropCanvas.getContext("2d");
 
       this.canvas.style.opacity = "0";
 
@@ -498,18 +506,21 @@
         try {
           const fullW = this.snapshotTarget.scrollWidth;
           const fullH = this.snapshotTarget.scrollHeight;
+          const hasTexture = !!this.texture;
+          const captureW = hasTexture ? fullW : Math.max(window.innerWidth, 1);
+          const captureH = hasTexture ? fullH : Math.max(window.innerHeight, 1);
           const maxTex = this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) || 8192;
           const MAX_MOBILE_DIM = 4096;
           const isMobileSafari = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
           let scale = Math.min(
             this._snapshotResolution,
-            maxTex / fullW,
-            maxTex / fullH
+            maxTex / captureW,
+            maxTex / captureH
           );
 
           if (isMobileSafari) {
-            const over = (Math.max(fullW, fullH) * scale) / MAX_MOBILE_DIM;
+            const over = (Math.max(captureW, captureH) * scale) / MAX_MOBILE_DIM;
             if (over > 1) scale = scale / over;
           }
           this.scaleFactor = Math.max(0.1, scale);
@@ -524,6 +535,9 @@
           const ignoreElementsFunc = (element) => {
             if (!element || !element.hasAttribute) return false;
             if (element === this.canvas || lensElements.includes(element)) {
+              return true;
+            }
+            if (element.tagName === "VIDEO") {
               return true;
             }
             const style = window.getComputedStyle(element);
@@ -541,8 +555,8 @@
             useCORS: true,
             backgroundColor: null,
             removeContainer: true,
-            width: fullW,
-            height: fullH,
+            width: captureW,
+            height: captureH,
             scrollX: 0,
             scrollY: 0,
             scale: scale,
@@ -558,6 +572,13 @@
           });
 
           this._uploadTexture(snapCanvas);
+          if (!hasTexture && !this._fullCaptureQueued) {
+            this._fullCaptureQueued = true;
+            setTimeout(() => {
+              this._fullCaptureQueued = false;
+              this.captureSnapshot();
+            }, 0);
+          }
           return true;
         } catch (e) {
           console.error("liquidGL snapshot failed on attempt " + attempt, e);
@@ -618,10 +639,10 @@
       }
       this.staticSnapshotCanvas = srcCanvas;
       const gl = this.gl;
+      if (!this.texture) this.texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, this.texture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       try {
-        if (!this.texture) this.texture = gl.createTexture();
-        gl.bindTexture(gl.TEXTURE_2D, this.texture);
-        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
@@ -630,24 +651,38 @@
           gl.UNSIGNED_BYTE,
           srcCanvas
         );
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-
-        this.textureWidth = srcCanvas.width;
-        this.textureHeight = srcCanvas.height;
-
-        this.render();
       } catch (e) {
-        console.error("liquidGL: texture upload / render failed", e);
+        console.error("liquidGL: texImage2D failed", e);
         this._drainPendingRevealLenses();
         return;
       }
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+      this.textureWidth = srcCanvas.width;
+      this.textureHeight = srcCanvas.height;
+
+      this.render();
 
       if (this._pendingReveal.length) {
         this._pendingReveal.forEach((ln) => ln._reveal());
         this._pendingReveal.length = 0;
+      }
+
+      /* After a failed upload we may have drained pending with no texture; a later successful
+       * upload leaves pending empty — re-run reveal so opacity/canvas match the new texture. */
+      this.lenses.forEach((ln) => {
+        if (ln.el.style.opacity === "0") {
+          try {
+            ln._reveal();
+          } catch (e) {}
+        }
+      });
+      if (this.canvas.style.opacity === "0") {
+        this.canvas.style.opacity = "1";
+        this.canvas.style.visibility = "visible";
       }
     }
 
@@ -825,13 +860,15 @@
     }
 
     /* ----------------------------- */
+    _refreshVideoNodes() {
+      const vids = Array.from(this.snapshotTarget.querySelectorAll("video"));
+      this._videoNodes = vids.filter((v) => !this._isIgnored(v));
+    }
+
+    /* ----------------------------- */
     _updateDynamicVideos() {
-      if (this._isScrolling && this._scrollUpdateCounter % 2 !== 0) return;
-      if (
-        !this.texture ||
-        !this.staticSnapshotCanvas ||
-        !this._videoNodes.length
-      )
+      this._refreshVideoNodes();
+      if (!this.texture || !this._videoNodes.length)
         return;
       const gl = this.gl;
 
@@ -840,6 +877,7 @@
       const maxLensZ = this._getMaxLensZ();
 
       this._videoNodes.forEach((vid) => {
+        if (this._taintedVideos.has(vid)) return;
         if (effectiveZ(vid) >= maxLensZ) {
           return;
         }
@@ -887,17 +925,19 @@
             this._tmpCtx.clip();
           }
 
-          this._tmpCtx.drawImage(
-            this.staticSnapshotCanvas,
-            texX,
-            texY,
-            texW,
-            texH,
-            0,
-            0,
-            drawW,
-            drawH
-          );
+          if (this.staticSnapshotCanvas) {
+            this._tmpCtx.drawImage(
+              this.staticSnapshotCanvas,
+              texX,
+              texY,
+              texW,
+              texH,
+              0,
+              0,
+              drawW,
+              drawH
+            );
+          }
 
           this._tmpCtx.drawImage(vid, 0, 0, drawW, drawH);
           this._tmpCtx.restore();
@@ -942,21 +982,45 @@
 
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        gl.texSubImage2D(
-          gl.TEXTURE_2D,
-          0,
-          dstX,
-          dstY,
-          gl.RGBA,
-          gl.UNSIGNED_BYTE,
-          this._tmpCanvas
-        );
+        let uploadCanvas = this._tmpCanvas;
+        if (srcX !== 0 || srcY !== 0 || updW !== drawW || updH !== drawH) {
+          if (this._tmpCropCanvas.width !== updW || this._tmpCropCanvas.height !== updH) {
+            this._tmpCropCanvas.width = updW;
+            this._tmpCropCanvas.height = updH;
+          }
+          this._tmpCropCtx.clearRect(0, 0, updW, updH);
+          this._tmpCropCtx.drawImage(
+            this._tmpCanvas,
+            srcX,
+            srcY,
+            updW,
+            updH,
+            0,
+            0,
+            updW,
+            updH
+          );
+          uploadCanvas = this._tmpCropCanvas;
+        }
+        try {
+          gl.texSubImage2D(
+            gl.TEXTURE_2D,
+            0,
+            dstX,
+            dstY,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            uploadCanvas
+          );
+        } catch (e) {
+          this._taintedVideos.add(vid);
+          console.warn("liquidGL: Skipping tainted video frame", e);
+        }
       });
     }
 
     /* ----------------------------- */
     _updateDynamicNodes() {
-      if (this._isScrolling && this._scrollUpdateCounter % 2 !== 0) return;
       const gl = this.gl;
       if (!this.texture || !this._dynMeta) return;
       const snapRect = this.snapshotTarget.getBoundingClientRect();
@@ -976,6 +1040,7 @@
 
       const compositeVideos = (compositeCtx, dynamicElRect) => {
         this._videoNodes.forEach((vid) => {
+          if (this._taintedVideos.has(vid)) return;
           if (effectiveZ(vid) >= maxLensZ) return;
           const vidRect = vid.getBoundingClientRect();
 
@@ -991,13 +1056,18 @@
               (vidRect.top - dynamicElRect.top) * this.scaleFactor;
             const wInComposite = vidRect.width * this.scaleFactor;
             const hInComposite = vidRect.height * this.scaleFactor;
-            compositeCtx.drawImage(
-              vid,
-              xInComposite,
-              yInComposite,
-              wInComposite,
-              hInComposite
-            );
+            try {
+              compositeCtx.drawImage(
+                vid,
+                xInComposite,
+                yInComposite,
+                wInComposite,
+                hInComposite
+              );
+            } catch (e) {
+              this._taintedVideos.add(vid);
+              console.warn("liquidGL: Skipping tainted dynamic video", e);
+            }
           }
         });
       };
@@ -1168,6 +1238,26 @@
           this._compositeCtx.restore();
 
           gl.bindTexture(gl.TEXTURE_2D, this.texture);
+          let uploadCanvas = compositeCanvas;
+          if (srcX !== 0 || srcY !== 0 || updW !== drawW || updH !== drawH) {
+            if (this._tmpCropCanvas.width !== updW || this._tmpCropCanvas.height !== updH) {
+              this._tmpCropCanvas.width = updW;
+              this._tmpCropCanvas.height = updH;
+            }
+            this._tmpCropCtx.clearRect(0, 0, updW, updH);
+            this._tmpCropCtx.drawImage(
+              compositeCanvas,
+              srcX,
+              srcY,
+              updW,
+              updH,
+              0,
+              0,
+              updW,
+              updH
+            );
+            uploadCanvas = this._tmpCropCanvas;
+          }
           gl.texSubImage2D(
             gl.TEXTURE_2D,
             0,
@@ -1175,7 +1265,7 @@
             dstY,
             gl.RGBA,
             gl.UNSIGNED_BYTE,
-            compositeCanvas
+            uploadCanvas
           );
 
           if (this._workerEnabled && meta._heavyAnim) {
@@ -1240,6 +1330,57 @@
         if (z > maxZ) maxZ = z;
       });
       return maxZ;
+    }
+
+    /* ----------------------------- */
+    _trackSnapshotImage(img) {
+      if (!img || this._isIgnored(img)) return;
+      if (this._trackedSnapshotImages.has(img)) return;
+      this._trackedSnapshotImages.add(img);
+
+      const onImageSettled = () => {
+        this._debouncedImageRecapture();
+      };
+
+      if (img.complete) {
+        onImageSettled();
+        return;
+      }
+
+      img.addEventListener("load", onImageSettled, { once: true, passive: true });
+      img.addEventListener("error", onImageSettled, { once: true, passive: true });
+      this._imageLoadCleanup.push(() => {
+        img.removeEventListener("load", onImageSettled);
+        img.removeEventListener("error", onImageSettled);
+      });
+    }
+
+    /* ----------------------------- */
+    _watchSnapshotImages() {
+      this.snapshotTarget
+        .querySelectorAll("img")
+        .forEach((img) => this._trackSnapshotImage(img));
+
+      if (typeof MutationObserver === "undefined") return;
+      this._snapshotImageObs = new MutationObserver((mutations) => {
+        mutations.forEach((mutation) => {
+          mutation.addedNodes.forEach((node) => {
+            if (!(node instanceof Element)) return;
+            if (node.tagName === "IMG") {
+              this._trackSnapshotImage(node);
+            }
+            if (typeof node.querySelectorAll === "function") {
+              node
+                .querySelectorAll("img")
+                .forEach((img) => this._trackSnapshotImage(img));
+            }
+          });
+        });
+      });
+      this._snapshotImageObs.observe(this.snapshotTarget, {
+        childList: true,
+        subtree: true,
+      });
     }
 
     /* ----------------------------- */
@@ -2295,6 +2436,17 @@
 
     try {
       renderer._snapshotResizeObs?.disconnect();
+    } catch (e) {}
+    try {
+      renderer._snapshotImageObs?.disconnect();
+      if (renderer._imageLoadCleanup?.length) {
+        renderer._imageLoadCleanup.forEach((fn) => {
+          try {
+            fn();
+          } catch (e) {}
+        });
+        renderer._imageLoadCleanup.length = 0;
+      }
     } catch (e) {}
 
     renderer.canvas?.remove();

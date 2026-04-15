@@ -20,8 +20,12 @@ export function LiquidGlHeaderPill({
   scrolled?: boolean;
   className?: string;
 }) {
-  const [html2canvasReady, setHtml2canvasReady] = useState(false);
-  const [liquidGlScriptReady, setLiquidGlScriptReady] = useState(false);
+  const [html2canvasReady, setHtml2canvasReady] = useState(
+    () => typeof window !== "undefined" && typeof window.html2canvas !== "undefined",
+  );
+  const [liquidGlScriptReady, setLiquidGlScriptReady] = useState(
+    () => typeof window !== "undefined" && typeof window.liquidGL === "function",
+  );
 
   useEffect(() => {
     if (!html2canvasReady || !liquidGlScriptReady) return;
@@ -30,7 +34,6 @@ export function LiquidGlHeaderPill({
     let raf = 0;
     let tLate: number | undefined;
     let tImages: number | undefined;
-    let tUnstick: number | undefined;
 
     const run = () => {
       if (cancelled) return;
@@ -56,20 +59,8 @@ export function LiquidGlHeaderPill({
           reveal: "none",
           tilt: false,
           magnify: 1,
-          on: {
-            init() {
-              const el = document.getElementById("cafelazika-header-liquid-gl");
-              if (el) el.style.opacity = "1";
-              const ren = window.__liquidGLRenderer__ as
-                | { canvas?: HTMLCanvasElement }
-                | undefined;
-              if (ren?.canvas) {
-                ren.canvas.style.opacity = "1";
-                ren.canvas.style.visibility = "visible";
-              }
-            },
-          },
         });
+        window.liquidGL.registerDynamic?.("[data-liquid-dynamic]");
 
         /* Production: React runs this effect once. liquidGL’s first html2canvas often finishes before
          * webfonts + Next/Image layout settle, so the GL texture and lens UVs are wrong until something
@@ -78,6 +69,7 @@ export function LiquidGlHeaderPill({
          * resize + late timers mirror that without depending on the inspector. */
         const syncLayout = () => {
           if (cancelled) return;
+          window.liquidGL.registerDynamic?.("[data-liquid-dynamic]");
           window.dispatchEvent(new Event("resize"));
         };
 
@@ -92,25 +84,6 @@ export function LiquidGlHeaderPill({
         }
         tLate = window.setTimeout(syncLayout, 600);
         tImages = window.setTimeout(syncLayout, 2000);
-
-        /* If snapshot is slow or fails once, target can stay opacity:0 while nav stays clickable. */
-        tUnstick = window.setTimeout(() => {
-          if (cancelled) return;
-          const el = document.getElementById("cafelazika-header-liquid-gl");
-          if (el && getComputedStyle(el).opacity === "0") {
-            el.style.opacity = "1";
-          }
-          const ren = window.__liquidGLRenderer__ as
-            | { canvas?: HTMLCanvasElement }
-            | undefined;
-          if (ren?.canvas) {
-            if (getComputedStyle(ren.canvas).opacity === "0") {
-              ren.canvas.style.opacity = "1";
-            }
-            ren.canvas.style.visibility = "visible";
-          }
-          syncLayout();
-        }, 2800);
       } catch (e) {
         console.error("liquidGL init failed", e);
       }
@@ -123,7 +96,6 @@ export function LiquidGlHeaderPill({
       cancelAnimationFrame(raf);
       if (tLate !== undefined) window.clearTimeout(tLate);
       if (tImages !== undefined) window.clearTimeout(tImages);
-      if (tUnstick !== undefined) window.clearTimeout(tUnstick);
       window.liquidGL.dispose?.();
     };
   }, [html2canvasReady, liquidGlScriptReady]);
@@ -135,13 +107,11 @@ export function LiquidGlHeaderPill({
         strategy="afterInteractive"
         onLoad={() => setHtml2canvasReady(true)}
       />
-      {html2canvasReady ? (
-        <Script
-          src="/scripts/liquidGL.js"
-          strategy="afterInteractive"
-          onLoad={() => setLiquidGlScriptReady(true)}
-        />
-      ) : null}
+      <Script
+        src="/scripts/liquidGL.js"
+        strategy="afterInteractive"
+        onLoad={() => setLiquidGlScriptReady(true)}
+      />
 
       <div
         id="cafelazika-header-liquid-gl"
@@ -151,7 +121,7 @@ export function LiquidGlHeaderPill({
           className,
         )}
       >
-        <div className="content relative z-[20] isolate flex min-h-[44px] w-full min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-2 rounded-[inherit] px-2 py-2 pointer-events-auto [transform:translateZ(0)] sm:gap-x-3 sm:px-3 sm:py-2.5 md:min-h-[52px] md:gap-x-4 md:px-4">
+        <div className="content relative z-[20] flex min-h-[44px] w-full min-w-0 flex-wrap items-center justify-center gap-x-2 gap-y-2 rounded-[inherit] px-2 py-2 pointer-events-auto sm:gap-x-3 sm:px-3 sm:py-2.5 md:min-h-[52px] md:gap-x-4 md:px-4">
           {children}
         </div>
       </div>

@@ -11,6 +11,11 @@ import {
 } from "@/lib/site-images";
 import { copyByLocale, type Locale } from "@/lib/translations";
 
+const primaryVideoSource = {
+  src: "/videos/hero-flower.mp4",
+  poster: "/images/istanbul1.jpg",
+} as const;
+
 export default function Home() {
   const [locale, setLocale] = useState<Locale>("tr");
   const copy = useMemo(() => copyByLocale[locale], [locale]);
@@ -54,12 +59,115 @@ export default function Home() {
       })),
     [locale],
   );
+  const sideVideoCopy = useMemo(
+    () => ({
+      leftTitle: locale === "tr" ? "İstanbul Şubesi Atmosferi" : "Istanbul Branch Atmosphere",
+      leftBody:
+        locale === "tr"
+          ? "Taze demlenmiş çayların ve sıcak sohbetlerin ritmini keşfet."
+          : "Discover the rhythm of fresh tea and warm conversations.",
+      rightTitle: locale === "tr" ? "Rize'den Gelen İlham" : "Inspiration From Rize",
+      rightBody:
+        locale === "tr"
+          ? "Karadeniz'in doğasından ilham alan tatlar ve doğal deneyim."
+          : "Flavors inspired by the Black Sea and a natural tea experience.",
+    }),
+    [locale],
+  );
 
   return (
     <div id="cafelazika-liquid-snapshot" className="min-h-screen bg-[#f3f1e8] text-[#2b3e1e]">
       <SiteHeader locale={locale} onLocaleChange={setLocale} />
 
-      <main className="relative z-0 pt-[10.5rem] md:pt-28 lg:pt-24">
+      <main className="relative z-0">
+        <section className="relative overflow-hidden bg-black">
+          <div className="relative min-h-[100svh] overflow-hidden">
+            <video
+              className="absolute inset-0 h-full w-full object-cover object-center"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={primaryVideoSource.poster}
+              aria-hidden
+              src={primaryVideoSource.src}
+            >
+            </video>
+            <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/40 to-black/65" aria-hidden />
+            <div className="relative z-10 flex min-h-[100svh] items-end px-6 pb-12 pt-28 md:px-10 md:pb-16 md:pt-36">
+              <div className="max-w-3xl text-white" data-liquid-dynamic>
+                <h1 className="font-heading text-3xl leading-tight drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-5xl">
+                  {copy.heroTagline}
+                </h1>
+                <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-xl">
+                  {copy.heroIntro}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mx-auto max-w-[1920px]">
+            <div className="grid grid-cols-1 md:grid-cols-2">
+              <div className="relative min-h-[34svh] overflow-hidden md:min-h-[40svh]">
+                <video
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  poster="/images/rize2.avif"
+                  aria-hidden
+                  src={primaryVideoSource.src}
+                >
+                </video>
+                <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60" aria-hidden />
+                <div className="relative z-10 flex min-h-[34svh] items-end p-6 md:min-h-[40svh]">
+                  <div className="max-w-xl text-white" data-liquid-dynamic>
+                    <h2 className="font-heading text-2xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-3xl">
+                      {sideVideoCopy.leftTitle}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
+                      {sideVideoCopy.leftBody}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative min-h-[34svh] overflow-hidden md:min-h-[40svh]">
+                <video
+                  className="absolute inset-0 h-full w-full object-cover object-center"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  poster="/images/rize6.avif"
+                  aria-hidden
+                  src={primaryVideoSource.src}
+                >
+                </video>
+                <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60" aria-hidden />
+                <div className="relative z-10 flex min-h-[34svh] items-end p-6 md:min-h-[40svh]">
+                  <div className="max-w-xl text-white" data-liquid-dynamic>
+                    <h2 className="font-heading text-2xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-3xl">
+                      {sideVideoCopy.rightTitle}
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
+                      {sideVideoCopy.rightBody}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden bg-[#c8e3f3]">
+          <div className="h-20 w-full bg-[radial-gradient(circle_at_20%_20%,#ffd37a_0_15%,transparent_17%),radial-gradient(circle_at_55%_40%,#a7d06b_0_12%,transparent_14%),radial-gradient(circle_at_80%_55%,#f09c4e_0_14%,transparent_16%)]" />
+        </section>
+
         <section className="relative overflow-hidden bg-[#c8e3f3]">
           <div
             className="pointer-events-none absolute inset-0 opacity-90 motion-reduce:animate-none hero-mesh"
