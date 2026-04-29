@@ -8,6 +8,7 @@
 
 (() => {
   "use strict";
+  const LIQUID_GL_MAX_DPR = 1.5;
 
   /* --------------------------------------------------
    *  Utilities
@@ -110,7 +111,8 @@
       const ctxAttribs = {
         alpha: true,
         premultipliedAlpha: true,
-        preserveDrawingBuffer: true,
+        preserveDrawingBuffer: false,
+        powerPreference: "high-performance",
       };
       this.gl =
         this.canvas.getContext("webgl2", ctxAttribs) ||
@@ -178,7 +180,7 @@
         });
 
         this.captureSnapshot();
-      }, 250);
+      }, 120);
       this._debouncedResize = onResize;
       window.addEventListener("resize", this._debouncedResize, { passive: true });
       if (window.visualViewport) {
@@ -467,7 +469,7 @@
 
     /* ----------------------------- */
     _resizeCanvas() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(LIQUID_GL_MAX_DPR, window.devicePixelRatio || 1);
       this.canvas.width = innerWidth * dpr;
       this.canvas.height = innerHeight * dpr;
       this.canvas.style.width = `${innerWidth}px`;
@@ -753,7 +755,7 @@
         }
       });
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(LIQUID_GL_MAX_DPR, window.devicePixelRatio || 1);
       this.lenses.forEach((ln) => {
         if (ln._mirrorActive && ln.rectPx) {
           const { left, top, width, height } = ln.rectPx;
@@ -788,7 +790,7 @@
       const rect = lens.rectPx;
       if (!rect) return;
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(LIQUID_GL_MAX_DPR, window.devicePixelRatio || 1);
 
       let overscrollY = 0;
       let overscrollX = 0;
@@ -1695,7 +1697,7 @@
       const maxAllowedCss = Math.min(rect.width, rect.height) * 0.5;
       this.radiusCss = Math.min(brPx, maxAllowedCss);
 
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(LIQUID_GL_MAX_DPR, window.devicePixelRatio || 1);
       this.radiusGl = this.radiusCss * dpr;
 
       if (this._shadowSyncFn) {
