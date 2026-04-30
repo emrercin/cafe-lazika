@@ -133,8 +133,11 @@
       this.snapshotTarget =
         document.querySelector(snapshotSelector) || document.body;
       if (!this.snapshotTarget) this.snapshotTarget = document.body;
+      this._lastSnapshotW = this.snapshotTarget.scrollWidth || 0;
+      this._lastSnapshotH = this.snapshotTarget.scrollHeight || 0;
 
       this._isScrolling = false;
+      this._pendingSnapshotAfterCapture = false;
       this._scrollRafId = null;
       let lastScrollY = window.scrollY;
       let scrollTimeout;
@@ -145,6 +148,17 @@
           clearTimeout(scrollTimeout);
           scrollTimeout = setTimeout(() => {
             this._isScrolling = false;
+            this._dynamicNodes.forEach((node) => {
+              const meta = this._dynMeta.get(node.el);
+              if (meta) {
+                meta.needsRecapture = true;
+              }
+            });
+            if (this._capturing) {
+              this._pendingSnapshotAfterCapture = true;
+            } else {
+              this.captureSnapshot();
+            }
           }, 200);
         }
         this._scrollRafId = requestAnimationFrame(scrollCheck);
@@ -167,6 +181,19 @@
           (window.visualViewport && window.visualViewport.scale !== 1);
 
         if (skipHeavySnapshot) {
+          if (this._capturing) {
+            this._pendingSnapshotAfterCapture = true;
+          }
+          return;
+        }
+
+        const nextW = this.snapshotTarget.scrollWidth || 0;
+        const nextH = this.snapshotTarget.scrollHeight || 0;
+        if (
+          this.texture &&
+          nextW === this._lastSnapshotW &&
+          nextH === this._lastSnapshotH
+        ) {
           return;
         }
 
@@ -180,7 +207,7 @@
         });
 
         this.captureSnapshot();
-      }, 120);
+      }, 80);
       this._debouncedResize = onResize;
       window.addEventListener("resize", this._debouncedResize, { passive: true });
       if (window.visualViewport) {
@@ -196,9 +223,12 @@
         this._snapshotResizeObs.observe(this.snapshotTarget);
       }
       this._debouncedImageRecapture = debounce(() => {
-        if (this._capturing) return;
+        if (this._capturing) {
+          this._pendingSnapshotAfterCapture = true;
+          return;
+        }
         this.captureSnapshot();
-      }, 180);
+      }, 80);
       this._imageLoadCleanup = [];
       this._trackedSnapshotImages = new WeakSet();
       this._watchSnapshotImages();
@@ -527,8 +557,10 @@
           }
           this.scaleFactor = Math.max(0.1, scale);
 
-          this.canvas.style.visibility = "hidden";
-          undos.push(() => (this.canvas.style.visibility = "visible"));
+          if (!hasTexture) {
+            this.canvas.style.visibility = "hidden";
+            undos.push(() => (this.canvas.style.visibility = "visible"));
+          }
 
           const lensElements = this.lenses
             .flatMap((lens) => [lens.el, lens._shadowEl])
@@ -574,6 +606,8 @@
           });
 
           this._uploadTexture(snapCanvas);
+          this._lastSnapshotW = fullW;
+          this._lastSnapshotH = fullH;
           if (!hasTexture && !this._fullCaptureQueued) {
             this._fullCaptureQueued = true;
             setTimeout(() => {
@@ -600,6 +634,10 @@
             undos[i]();
           }
           this._capturing = false;
+          if (this._pendingSnapshotAfterCapture) {
+            this._pendingSnapshotAfterCapture = false;
+            setTimeout(() => this.captureSnapshot(), 0);
+          }
         }
       };
 
@@ -1079,7 +1117,7 @@
         const meta = this._dynMeta.get(el);
         if (!meta) return;
 
-        if (meta.needsRecapture && !meta._capturing && !this._isScrolling) {
+        if (meta.needsRecapture && !meta._capturing) {
           meta._capturing = true;
 
           html2canvas(el, {

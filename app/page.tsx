@@ -59,22 +59,6 @@ export default function Home() {
       })),
     [locale],
   );
-  const sideVideoCopy = useMemo(
-    () => ({
-      leftTitle: locale === "tr" ? "İstanbul Şubesi Atmosferi" : "Istanbul Branch Atmosphere",
-      leftBody:
-        locale === "tr"
-          ? "Taze demlenmiş çayların ve sıcak sohbetlerin ritmini keşfet."
-          : "Discover the rhythm of fresh tea and warm conversations.",
-      rightTitle: locale === "tr" ? "Rize'den Gelen İlham" : "Inspiration From Rize",
-      rightBody:
-        locale === "tr"
-          ? "Karadeniz'in doğasından ilham alan tatlar ve doğal deneyim."
-          : "Flavors inspired by the Black Sea and a natural tea experience.",
-    }),
-    [locale],
-  );
-
   return (
     <div id="cafelazika-liquid-snapshot" className="min-h-screen bg-[#f3f1e8] text-[#2b3e1e]">
       <SiteHeader locale={locale} onLocaleChange={setLocale} />
@@ -107,61 +91,6 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mx-auto max-w-[1920px]">
-            <div className="grid grid-cols-1 md:grid-cols-2">
-              <div className="relative min-h-[34svh] overflow-hidden md:min-h-[40svh]">
-                <video
-                  className="absolute inset-0 h-full w-full object-cover object-center"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  poster="/images/rize2.avif"
-                  aria-hidden
-                  src={primaryVideoSource.src}
-                >
-                </video>
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60" aria-hidden />
-                <div className="relative z-10 flex min-h-[34svh] items-end p-6 md:min-h-[40svh]">
-                  <div className="max-w-xl text-white" data-liquid-dynamic>
-                    <h2 className="font-heading text-2xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-3xl">
-                      {sideVideoCopy.leftTitle}
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
-                      {sideVideoCopy.leftBody}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative min-h-[34svh] overflow-hidden md:min-h-[40svh]">
-                <video
-                  className="absolute inset-0 h-full w-full object-cover object-center"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  preload="auto"
-                  poster="/images/rize6.avif"
-                  aria-hidden
-                  src={primaryVideoSource.src}
-                >
-                </video>
-                <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-black/60" aria-hidden />
-                <div className="relative z-10 flex min-h-[34svh] items-end p-6 md:min-h-[40svh]">
-                  <div className="max-w-xl text-white" data-liquid-dynamic>
-                    <h2 className="font-heading text-2xl drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-3xl">
-                      {sideVideoCopy.rightTitle}
-                    </h2>
-                    <p className="mt-3 text-sm leading-relaxed text-white/90 md:text-base">
-                      {sideVideoCopy.rightBody}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section className="relative overflow-hidden bg-[#c8e3f3]">
@@ -280,10 +209,57 @@ export default function Home() {
         />
       </main>
 
-      <footer className="bg-[#5a7e2c] px-6 py-8 text-white md:px-10">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm md:flex-row">
-          <p>© {new Date().getFullYear()} Cafe Lazika</p>
-          <p>{copy.footer}</p>
+      <footer className="bg-[#22401a] px-6 py-12 text-[#f4f7ea] md:px-10 md:py-14">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-3">
+          <div>
+            <p className="font-heading text-2xl text-white">Cafe Lazika</p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#d6e4c9]">{copy.footer}</p>
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#c7dbb3]">
+              {locale === "tr" ? "Hızlı Erişim" : "Quick Links"}
+            </p>
+            <nav className="mt-3 flex flex-col gap-2 text-sm">
+              <a href="#urunler" className="transition hover:text-white">
+                {copy.menu.urunler}
+              </a>
+              <a href="#istanbul" className="transition hover:text-white">
+                {copy.menu.istanbul}
+              </a>
+              <a href="#rize" className="transition hover:text-white">
+                {copy.menu.rize}
+              </a>
+              <a href="#basvuru" className="transition hover:text-white">
+                {copy.menu.basvuru}
+              </a>
+            </nav>
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#c7dbb3]">
+              {locale === "tr" ? "Bağlantılar" : "Connect"}
+            </p>
+            <div className="mt-3 flex flex-col gap-2 text-sm">
+              <a
+                href={copy.rizeInstagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-white"
+              >
+                Instagram
+              </a>
+              <a
+                href="https://lazika.com.tr"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-white"
+              >
+                lazika.com.tr
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className="mx-auto mt-8 max-w-6xl border-t border-white/15 pt-5 text-xs text-[#c7dbb3]">
+          © {new Date().getFullYear()} Cafe Lazika
         </div>
       </footer>
     </div>

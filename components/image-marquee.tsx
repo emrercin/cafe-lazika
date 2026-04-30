@@ -57,6 +57,7 @@ export function ImageMarquee({
                   src={item.src}
                   alt={item.alt}
                   fill
+                  loading={i < items.length ? "eager" : "lazy"}
                   sizes="(max-width: 640px) 176px, (max-width: 768px) 208px, 224px"
                   className={cn(
                     "object-cover transition group-hover:scale-[1.02]",
