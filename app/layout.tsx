@@ -1,23 +1,29 @@
 import type { Metadata } from "next";
-import { Baloo_2, Nunito } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans } from "next/font/google";
 import { AnalyticsScripts } from "@/components/analytics-scripts";
+import { Footer } from "@/components/footer";
+import { Header } from "@/components/header";
 import "./globals.css";
 
-const nunito = Nunito({
+const dmSans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const baloo = Baloo_2({
+const cormorant = Cormorant_Garamond({
   variable: "--font-heading",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cafelazika.com"),
-  title: "Cafe Lazika | Franchise Basvuru",
+  title: {
+    default: "Cafe Lazika | Premium Café Experience & Franchise",
+    template: "%s | Cafe Lazika",
+  },
   description:
-    "Cafe Lazika tek sayfa franchise sitesi. Basvuru formu, modern deneyim ve yuksek donusum odakli yapi.",
+    "Cafe Lazika showcases thoughtful coffee, warm cafés, and franchise opportunities. Discover locations, our menu, and partnership paths.",
 };
 
 export default function RootLayout({
@@ -26,10 +32,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="tr" className={`${nunito.variable} ${baloo.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${dmSans.variable} ${cormorant.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col bg-background text-foreground">
         <AnalyticsScripts />
-        {children}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <Header />
+        <div className="flex-1">{children}</div>
+        <Footer />
       </body>
     </html>
   );

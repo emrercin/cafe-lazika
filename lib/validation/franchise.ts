@@ -1,11 +1,13 @@
 import { z } from "zod";
 
 export const investmentRanges = [
-  "Under $50k",
-  "$50k - $100k",
-  "$100k - $250k",
-  "$250k+",
+  "Under $150k",
+  "$150k – $350k",
+  "$350k – $600k",
+  "$600k+",
 ] as const;
+
+export const locationStatusValues = ["yes", "no", "searching"] as const;
 
 function turnstileRequired() {
   return Boolean(
@@ -15,20 +17,28 @@ function turnstileRequired() {
 
 export const franchiseSchema = z
   .object({
-    fullName: z.string().trim().min(2, "Ad soyad giriniz."),
+    fullName: z.string().trim().min(2, "Please enter your full name."),
     email: z
       .string()
       .trim()
-      .email("Gecerli bir e-posta giriniz.")
-      .max(120, "E-posta cok uzun."),
-    phone: z.string().trim().min(8, "Gecerli bir telefon giriniz."),
-    location: z.string().trim().min(2, "Sehir ve ulke bilgisi giriniz."),
+      .email("Please enter a valid email address.")
+      .max(120, "Email is too long."),
+    phone: z.string().trim().min(8, "Please enter a valid phone number."),
+    country: z.string().trim().min(2, "Please enter your country."),
+    cityOfInterest: z.string().trim().min(2, "Please enter a city of interest."),
     investmentRange: z.enum(investmentRanges, {
-      error: "Yatirim araligi seciniz.",
+      error: "Please select an investment range.",
     }),
-    message: z.string().trim().min(20, "Mesajinizi biraz daha detaylandirin."),
+    hasLocation: z.enum(locationStatusValues, {
+      error: "Please tell us about your location status.",
+    }),
+    businessExperience: z
+      .string()
+      .trim()
+      .min(20, "Please share more about your experience (at least 20 characters)."),
+    message: z.string().trim().min(20, "Please add more detail to your message (at least 20 characters)."),
     consent: z.boolean().refine((value) => value, {
-      error: "Devam etmek icin onay vermelisiniz.",
+      error: "Please accept to continue.",
     }),
     turnstileToken: z.string(),
   })
@@ -36,7 +46,7 @@ export const franchiseSchema = z
     if (turnstileRequired() && data.turnstileToken.trim().length < 10) {
       ctx.addIssue({
         code: "custom",
-        message: "Guvenlik dogrulamasi gerekli.",
+        message: "Please complete the security check.",
         path: ["turnstileToken"],
       });
     }

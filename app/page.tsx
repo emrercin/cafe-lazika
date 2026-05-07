@@ -1,267 +1,142 @@
-"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { HeroSection } from "@/components/hero-section";
+import { CafeExperienceSection } from "@/components/cafe-experience-section";
+import { CTASection } from "@/components/cta-section";
+import { ImageGrid } from "@/components/image-grid";
+import { NewsletterSignup } from "@/components/newsletter-signup";
+import { VideoOverflowSection } from "@/components/video-overflow-section";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { instagramGridImages, locations, menuCategories } from "@/lib/brand-data";
+import { cn } from "@/lib/utils";
 
-import { useEffect, useMemo, useState } from "react";
-import { ContactSection } from "@/components/sections/contact-section";
-import { ImageMarquee } from "@/components/image-marquee";
-import { SiteHeader } from "@/components/site-header";
-import {
-  istanbulCarouselImages,
-  productCollectionItems,
-  rizeCarouselImages,
-} from "@/lib/site-images";
-import { copyByLocale, type Locale } from "@/lib/translations";
+const featured = locations.slice(0, 3);
+const menuTeaser = menuCategories.slice(0, 5);
 
-const primaryVideoSource = {
-  src: "/videos/hero-flower.mp4",
-  poster: "/images/istanbul1.jpg",
-} as const;
-
-export default function Home() {
-  const [locale, setLocale] = useState<Locale>("tr");
-  const copy = useMemo(() => copyByLocale[locale], [locale]);
-
-  useEffect(() => {
-    document.documentElement.lang = locale === "tr" ? "tr" : "en";
-  }, [locale]);
-
-  const rizeMarqueeItems = useMemo(
-    () =>
-      rizeCarouselImages.map((img, i) => ({
-        src: img.src,
-        alt: `Cafe Lazika Rize — ${i + 1}`,
-      })),
-    [],
-  );
-
-  const istanbulMarqueeItems = useMemo(
-    () =>
-      istanbulCarouselImages.map((img, i) => ({
-        src: img.src,
-        alt:
-          locale === "tr"
-            ? `Cafe Lazika İstanbul — ${i + 1}`
-            : `Cafe Lazika Istanbul — ${i + 1}`,
-      })),
-    [locale],
-  );
-
-  const productMarqueeItems = useMemo(
-    () =>
-      productCollectionItems.map((item) => ({
-        src: item.src,
-        alt: locale === "tr" ? item.titleTr : item.titleEn,
-        caption: locale === "tr" ? item.titleTr : item.titleEn,
-        href: item.collectionHref,
-        linkAriaLabel:
-          locale === "tr"
-            ? `${item.titleTr} — lazika.com.tr koleksiyonunu yeni sekmede aç`
-            : `Open ${item.titleEn} collection on lazika.com.tr in a new tab`,
-      })),
-    [locale],
-  );
+export default function HomePage() {
   return (
-    <div id="cafelazika-liquid-snapshot" className="min-h-screen bg-[#f3f1e8] text-[#2b3e1e]">
-      <SiteHeader locale={locale} onLocaleChange={setLocale} />
+    <main id="main">
+      <HeroSection
+        title="Where every pour feels like an invitation."
+        statement="Cafe Lazika is a modern table for neighbors, travelers, and anyone who believes a small cup can hold a big moment."
+        imageSrc="/images/istanbul1.jpg"
+        imageAlt="Guests enjoying coffee in a sunlit Cafe Lazika interior"
+        primaryCta={{ label: "Explore Our Cafés", href: "/cafes" }}
+        secondaryCta={{ label: "Franchise With Us", href: "/franchise" }}
+      />
 
-      <main className="relative z-0">
-        <section className="relative overflow-hidden bg-black">
-          <div className="relative min-h-[100svh] overflow-hidden">
-            <video
-              className="absolute inset-0 h-full w-full object-cover object-center"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster={primaryVideoSource.poster}
-              aria-hidden
-              src={primaryVideoSource.src}
-            >
-            </video>
-            <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/40 to-black/65" aria-hidden />
-            <div className="relative z-10 flex min-h-[100svh] items-end px-6 pb-12 pt-28 md:px-10 md:pb-16 md:pt-36">
-              <div className="max-w-3xl text-white" data-liquid-dynamic>
-                <h1 className="font-heading text-3xl leading-tight drop-shadow-[0_8px_30px_rgba(0,0,0,0.55)] md:text-5xl">
-                  {copy.heroTagline}
-                </h1>
-                <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/90 md:text-xl">
-                  {copy.heroIntro}
-                </p>
-              </div>
-            </div>
-          </div>
+      <VideoOverflowSection />
 
-        </section>
+      <CafeExperienceSection />
 
-        <section className="relative overflow-hidden bg-[#c8e3f3]">
-          <div className="h-20 w-full bg-[radial-gradient(circle_at_20%_20%,#ffd37a_0_15%,transparent_17%),radial-gradient(circle_at_55%_40%,#a7d06b_0_12%,transparent_14%),radial-gradient(circle_at_80%_55%,#f09c4e_0_14%,transparent_16%)]" />
-        </section>
-
-        <section className="relative overflow-hidden bg-[#c8e3f3]">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-90 motion-reduce:animate-none hero-mesh"
-            aria-hidden
-          />
-          <div className="relative mx-auto max-w-6xl px-6 py-16 md:px-10 md:py-24">
-            <h1 className="font-heading text-3xl text-[#4f7527] md:text-5xl">{copy.heroTagline}</h1>
-            <p className="mt-6 max-w-4xl text-lg leading-relaxed text-[#375224] md:text-xl">
-              {copy.heroIntro}
+      <section className="bg-background py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              Menu highlights
             </p>
-            <p className="mt-6 max-w-3xl text-base leading-relaxed text-[#375224] md:text-lg">
-              {copy.heroFresh}
-            </p>
-            <a
-              href="#basvuru"
-              className="group mt-8 inline-flex rounded-full bg-[#5c7f2f] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_24px_-6px_rgba(60,90,35,0.55)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:bg-[#4f6e28] hover:shadow-[0_14px_32px_-8px_rgba(60,90,35,0.5)] active:translate-y-0 motion-reduce:transform-none"
-            >
-              <span className="relative">{copy.heroCta}</span>
-            </a>
-          </div>
-          <div className="h-20 w-full bg-[radial-gradient(circle_at_20%_20%,#ffd37a_0_15%,transparent_17%),radial-gradient(circle_at_55%_40%,#a7d06b_0_12%,transparent_14%),radial-gradient(circle_at_80%_55%,#f09c4e_0_14%,transparent_16%)]" />
-        </section>
-
-        <section className="bg-[#eef5df] px-6 py-16 md:px-10">
-          <div className="mx-auto max-w-3xl space-y-14">
-            <div>
-              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyTastyTitle}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyTastyText}</p>
-            </div>
-            <div>
-              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyTeaTitle}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyTeaText}</p>
-            </div>
-            <div>
-              <h2 className="font-heading text-3xl text-[#4f7527] md:text-4xl">{copy.storyRegionalTitle}</h2>
-              <p className="mt-4 text-lg leading-relaxed text-[#3f5330]">{copy.storyRegionalText}</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="istanbul" className="bg-[#f3f1e8] px-6 py-16 md:px-10">
-          <div className="mx-auto max-w-5xl text-center">
-            <h2 className="font-heading text-4xl text-[#4f7527] md:text-5xl">{copy.menu.istanbul}</h2>
-            <p className="mt-4 text-2xl font-bold text-[#2b3e1e]">{copy.istanbulTitle}</p>
-            <p className="mx-auto mt-4 max-w-3xl text-[#4f5f3f]">{copy.istanbulText}</p>
-          </div>
-          <div className="relative left-1/2 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
-            <ImageMarquee
-              items={istanbulMarqueeItems}
-              objectPosition="bottom"
-              ariaLabel={locale === "tr" ? "İstanbul şubesi görselleri" : "Istanbul branch photos"}
-            />
-          </div>
-        </section>
-
-        <section id="rize" className="bg-[#d8e8bd] px-6 py-16 md:px-10">
-          <div className="mx-auto max-w-5xl">
-            <h2 className="font-heading text-4xl text-[#4f7527] md:text-5xl">{copy.menu.rize}</h2>
-            <p className="mt-3 text-xl font-semibold text-[#2b3e1e]">{copy.rizeTitle}</p>
-            <p className="mt-5 text-lg leading-relaxed text-[#3f5330]">{copy.rizeText}</p>
-            <p className="mt-6 text-base text-[#3f5330]">
-              {copy.rizeInstagramLead}{" "}
-              <a
-                href={copy.rizeInstagramHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-[#4f7527] underline underline-offset-4 transition hover:opacity-80"
-              >
-                {copy.rizeInstagramHandle}
-              </a>
-            </p>
-          </div>
-          <div className="relative left-1/2 mt-10 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
-            <ImageMarquee
-              items={rizeMarqueeItems}
-              ariaLabel={locale === "tr" ? "Rize şubesi görselleri" : "Rize branch photos"}
-            />
-          </div>
-        </section>
-
-        <section id="urunler" className="bg-[#f3f1e8] px-6 py-16 md:px-10">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="mb-8 text-center font-heading text-4xl text-[#4f7527] md:text-5xl">
-              {copy.urunlerTitle}
+            <h2 className="mt-3 font-heading text-3xl font-semibold tracking-tight sm:text-4xl md:text-5xl">
+              Roasted with precision. Served with heart.
             </h2>
-          </div>
-          <div className="relative left-1/2 w-screen max-w-none -translate-x-1/2 overflow-hidden px-4 md:px-8">
-            <ImageMarquee
-              items={productMarqueeItems}
-              secondsPerImage={3.5}
-              ariaLabel={locale === "tr" ? "Ürün koleksiyonları" : "Product collections"}
-            />
-          </div>
-        </section>
-
-        <ContactSection
-          applicationHeading={copy.applicationHeading}
-          applicationBody={copy.applicationBody}
-          applicationFooter={copy.applicationFooter}
-          contactPhoneDisplay={copy.contactPhoneDisplay}
-          contactPhoneHref={copy.contactPhoneHref}
-          contactEmails={copy.contactEmails}
-          title={copy.formTitle}
-          subtitle={copy.formSubtitle}
-          consentLabel={copy.formLabels.consent}
-          privacyHref="/privacy"
-          labels={copy.formLabels}
-          placeholders={copy.formPlaceholders}
-          investmentOptions={copy.investmentLabels}
-        />
-      </main>
-
-      <footer className="bg-[#22401a] px-6 py-12 text-[#f4f7ea] md:px-10 md:py-14">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-3">
-          <div>
-            <p className="font-heading text-2xl text-white">Cafe Lazika</p>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#d6e4c9]">{copy.footer}</p>
-          </div>
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#c7dbb3]">
-              {locale === "tr" ? "Hızlı Erişim" : "Quick Links"}
+            <p className="mt-4 text-lg text-muted-foreground">
+              Signature drinks, slow cold brews, and a pastry program that respects the seasons.
             </p>
-            <nav className="mt-3 flex flex-col gap-2 text-sm">
-              <a href="#urunler" className="transition hover:text-white">
-                {copy.menu.urunler}
-              </a>
-              <a href="#istanbul" className="transition hover:text-white">
-                {copy.menu.istanbul}
-              </a>
-              <a href="#rize" className="transition hover:text-white">
-                {copy.menu.rize}
-              </a>
-              <a href="#basvuru" className="transition hover:text-white">
-                {copy.menu.basvuru}
-              </a>
-            </nav>
           </div>
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#c7dbb3]">
-              {locale === "tr" ? "Bağlantılar" : "Connect"}
-            </p>
-            <div className="mt-3 flex flex-col gap-2 text-sm">
-              <a
-                href={copy.rizeInstagramHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition hover:text-white"
-              >
-                Instagram
-              </a>
-              <a
-                href="https://lazika.com.tr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition hover:text-white"
-              >
-                lazika.com.tr
-              </a>
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {menuTeaser.map((cat) => (
+              <li key={cat.slug}>
+                <Card className="h-full overflow-hidden border-border/90">
+                  <div className="relative aspect-[16/10]">
+                    <Image
+                      src="/images/istanbul4.jpg"
+                      alt={`${cat.title} at Cafe Lazika`}
+                      fill
+                      className="object-cover"
+                      sizes="(min-width: 1024px) 33vw, 50vw"
+                    />
+                  </div>
+                  <CardHeader>
+                    <CardTitle className="font-heading text-xl">{cat.title}</CardTitle>
+                    <CardDescription className="text-base">{cat.description}</CardDescription>
+                  </CardHeader>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-10">
+            <Link
+              href="/menu"
+              className="inline-flex h-12 min-h-11 items-center justify-center rounded-full bg-primary px-8 text-base font-medium text-primary-foreground shadow-sm transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              View full menu
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-border bg-secondary/30 py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                Locations
+              </p>
+              <h2 className="mt-3 font-heading text-3xl font-semibold sm:text-4xl">Find us in the city</h2>
+              <p className="mt-3 text-muted-foreground">
+                Featured cafés below—search the full directory for hours and directions.
+              </p>
             </div>
+            <Link
+              href="/cafes"
+              className={cn(
+                "inline-flex h-12 min-h-11 shrink-0 items-center justify-center rounded-full border border-border bg-background px-6 text-base font-medium transition hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+              )}
+            >
+              All cafés
+            </Link>
           </div>
+          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+            {featured.map((loc) => (
+              <li key={loc.id}>
+                <article className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                  <div className="relative aspect-[16/10]">
+                    <Image src={loc.image} alt={`${loc.name}`} fill className="object-cover" sizes="(min-width: 768px) 33vw, 100vw" />
+                  </div>
+                  <div className="p-5">
+                    <h3 className="font-heading text-lg font-semibold">{loc.name}</h3>
+                    <p className="text-sm text-muted-foreground">{loc.city}</p>
+                    <p className="mt-2 text-sm">{loc.address}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{loc.hours}</p>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="mx-auto mt-8 max-w-6xl border-t border-white/15 pt-5 text-xs text-[#c7dbb3]">
-          © {new Date().getFullYear()} Cafe Lazika
+      </section>
+
+      <CTASection
+        eyebrow="Franchise"
+        title="Bring Cafe Lazika to your next great street corner."
+        description="Proven systems, elevated design, and a leadership team that treats every opening like a flagship. Let us explore your market together."
+        primary={{ label: "Start franchise conversation", href: "/franchise#franchise-application" }}
+        secondary={{ label: "Why partner with us", href: "/franchise#why-us" }}
+        variant="dark"
+      />
+
+      <section className="bg-background py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-10 max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+              On the gram
+            </p>
+            <h2 className="mt-3 font-heading text-3xl font-semibold sm:text-4xl">Snapshots from our rooms</h2>
+          </div>
+          <ImageGrid images={instagramGridImages} />
         </div>
-      </footer>
-    </div>
+      </section>
+
+      <NewsletterSignup />
+    </main>
   );
 }

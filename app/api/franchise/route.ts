@@ -49,14 +49,7 @@ async function verifyTurnstile(token: string, ip?: string | null) {
   return data.success;
 }
 
-async function sendEmail(payload: {
-  fullName: string;
-  email: string;
-  phone: string;
-  location: string;
-  investmentRange: string;
-  message: string;
-}) {
+async function sendEmail(payload: Record<string, string | boolean>) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.FRANCHISE_EMAIL_TO;
   if (!apiKey || !to) return;
@@ -64,20 +57,27 @@ async function sendEmail(payload: {
   const resend = new Resend(apiKey);
   const from = process.env.FRANCHISE_EMAIL_FROM ?? "Cafe Lazika <onboarding@resend.dev>";
 
+  const email = String(payload.email);
+
   await resend.emails.send({
     from,
     to,
-    subject: `New Franchise Request: ${payload.fullName}`,
-    replyTo: payload.email,
+    subject: `Franchise application: ${payload.fullName}`,
+    replyTo: email,
     text: [
       `Name: ${payload.fullName}`,
-      `Email: ${payload.email}`,
+      `Email: ${email}`,
       `Phone: ${payload.phone}`,
-      `Location: ${payload.location}`,
-      `Investment: ${payload.investmentRange}`,
+      `Country: ${payload.country}`,
+      `City of interest: ${payload.cityOfInterest}`,
+      `Investment range: ${payload.investmentRange}`,
+      `Has location: ${payload.hasLocation}`,
+      "",
+      "Business experience:",
+      String(payload.businessExperience),
       "",
       "Message:",
-      payload.message,
+      String(payload.message),
     ].join("\n"),
   });
 }
@@ -109,7 +109,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           ok: false,
-          message: "Lutfen form alanlarini kontrol edin.",
+          message: "Please check the form and try again.",
           errors: parsed.error.flatten().fieldErrors,
         },
         { status: 400 },
@@ -123,23 +123,28 @@ export async function POST(request: Request) {
       return Response.json(
         {
           ok: false,
-          message: "Guvenlik dogrulamasi basarisiz. Lutfen tekrar deneyin.",
+          message: "Security verification failed. Please try again.",
         },
         { status: 400 },
       );
     }
 
-    await Promise.all([sendEmail(payload), sendBackupWebhook(payload)]);
+    const emailPayload = { ...payload } as Record<string, string | boolean>;
+
+    await Promise.all([
+      sendEmail(emailPayload),
+      sendBackupWebhook({ ...payload, form: "franchise" }),
+    ]);
 
     return Response.json({
       ok: true,
-      message: "Tesekkurler. Franchise ekibimiz kisa surede sizinle iletisime gececek.",
+      message: "Thank you. Our franchise team will be in touch shortly.",
     });
   } catch {
     return Response.json(
       {
         ok: false,
-        message: "Bir hata olustu. Lutfen tekrar deneyin.",
+        message: "Something went wrong. Please try again.",
       },
       { status: 500 },
     );
