@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HeroSection } from "@/components/hero-section";
 import { MenuCategory } from "@/components/menu-category";
-import { menuCategories } from "@/lib/brand-data";
+import { shopifyMenuCategories } from "@/lib/shopify-menu-data";
 
 export const metadata: Metadata = {
-  title: "Menu",
-  description: "Explore Cafe Lazika espresso, signature drinks, cold coffee, tea, pastries, and breakfast.",
+  title: "Products & Menu",
+  description: "Explore Lazika teas, tea sets, cookies, accessories, and care products from the online collection.",
 };
 
 export default function MenuPage() {
@@ -14,10 +14,10 @@ export default function MenuPage() {
     <main id="main">
       <HeroSection
         compact
-        title="A menu made for lingering."
-        statement="Inspired plates and drinks—not a checkout flow. Visit us to taste what is on bar today."
+        title="Lazika products, gathered for the café table."
+        statement="Browse the teas, gift sets, cookies, and ritual objects from Lazika’s online collection. Product links open the Lazika shop."
         imageSrc="/images/rize2.avif"
-        imageAlt="Barista pouring coffee at Cafe Lazika"
+        imageAlt="Lazika tea service and products"
       />
 
       <nav
@@ -25,7 +25,7 @@ export default function MenuPage() {
         aria-label="Menu categories"
       >
         <div className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-1 sm:px-6">
-          {menuCategories.map((cat) => (
+          {shopifyMenuCategories.map((cat) => (
             <a
               key={cat.slug}
               href={`#${cat.slug}`}
@@ -38,22 +38,24 @@ export default function MenuPage() {
       </nav>
 
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-12 sm:px-6 sm:py-16 md:space-y-24">
-        {menuCategories.map((category, index) => (
+        {shopifyMenuCategories.map((category, index) => (
           <MenuCategory key={category.slug} category={category} index={index} />
         ))}
       </div>
 
       <section className="border-t border-border bg-secondary/35 py-14 sm:py-16">
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-          <h2 className="font-heading text-2xl font-semibold sm:text-3xl">Visit a café near you</h2>
+          <h2 className="font-heading text-2xl font-semibold sm:text-3xl">Prefer the full shop experience?</h2>
           <p className="mt-3 text-muted-foreground">
-            Menus may vary slightly by location and season—our teams love talking through dietary needs at the bar.
+            Product availability and prices are mirrored from Lazika’s collection snapshot. Checkout still happens on the Lazika store.
           </p>
           <Link
-            href="/cafes"
+            href="https://lazika.com.tr/collections/all-products"
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-8 inline-flex h-12 min-h-11 items-center justify-center rounded-full bg-primary px-10 text-base font-medium text-primary-foreground transition hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Find locations
+            Open Lazika shop
           </Link>
         </div>
       </section>
