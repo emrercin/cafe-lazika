@@ -238,7 +238,7 @@ export const cafeShowcaseThemes = [
     title: "Daily café favorites",
     description:
       "Fresh tea service, sweets, sandwiches, and café drinks come together around Lazika’s tea-first identity.",
-    image: "/images/çayın-yanında.webp",
+    image: "/images/cayin-yaninda.webp",
     alt: "Cafe Lazika tea companions and treats",
   },
   {
@@ -382,7 +382,7 @@ export const instagramGridImages = [
   { src: storeAssets.greenTeaStill, alt: "Lazika green tea production" },
   { src: storeAssets.aboutGarden, alt: "Lazika tea garden" },
   { src: storeAssets.imece, alt: "Lazika local production and community work" },
-  { src: "/images/siyah-çaylar.webp", alt: "Lazika black tea collection" },
-  { src: "/images/hediyelik-çaylar.webp", alt: "Lazika tea gift sets" },
-  { src: "/images/çayın-yanında.webp", alt: "Cafe Lazika tea companions" },
+  { src: "/images/siyah-caylar.webp", alt: "Lazika black tea collection" },
+  { src: "/images/hediyelik-caylar.webp", alt: "Lazika tea gift sets" },
+  { src: "/images/cayin-yaninda.webp", alt: "Cafe Lazika tea companions" },
 ] as const;

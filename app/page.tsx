@@ -24,7 +24,7 @@ const menuTeaser = [
     titleTr: "Siyah Çay",
     description: "Rize and Lazika black tea classics for daily brewing and special tables.",
     descriptionTr: "Günlük demleme ve özel sofralar için Rize ve Lazika siyah çayları.",
-    image: "/images/siyah-çaylar.webp",
+    image: "/images/siyah-caylar.webp",
   },
   {
     slug: "yesil-cay",
@@ -32,7 +32,7 @@ const menuTeaser = [
     titleTr: "Yeşil Çay",
     description: "Handmade green teas and aromatic Lazika blends.",
     descriptionTr: "El emeği yeşil çaylar ve Lazika'nın aromatik harmanları.",
-    image: "/images/yeşil-çaylar.webp",
+    image: "/images/yesil-caylar.webp",
   },
   {
     slug: "bitki-cayi",
@@ -40,7 +40,7 @@ const menuTeaser = [
     titleTr: "Bitki Çayı",
     description: "Herbal blends for different moments of the day.",
     descriptionTr: "Günün farklı anlarına eşlik eden bitki çayı harmanları.",
-    image: "/images/bitki-çayları.webp",
+    image: "/images/bitki-caylari.webp",
   },
   {
     slug: "hediyelik",
@@ -48,7 +48,7 @@ const menuTeaser = [
     titleTr: "Hediyelik",
     description: "Gift-ready Lazika teas, curated boxes, and special sets.",
     descriptionTr: "Sevdiklerinize götürebileceğiniz Lazika çayları, kutular ve özel setler.",
-    image: "/images/hediyelik-çaylar.webp",
+    image: "/images/hediyelik-caylar.webp",
   },
   {
     slug: "cafe-lezzetleri",
@@ -56,7 +56,7 @@ const menuTeaser = [
     titleTr: "Kafe Lezzetleri",
     description: "Fresh tea service, sandwiches, sweets, and coffee served only in our cafés.",
     descriptionTr: "Taze çay servisi, sandviçler, tatlılar ve sadece kafelerde sunduğumuz kahveler.",
-    image: "/images/çayın-yanında.webp",
+    image: "/images/cayin-yaninda.webp",
   },
 ];
 
