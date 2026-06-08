@@ -1,12 +1,13 @@
 /** Static marketing content for Cafe Lazika showcase site. */
+import { storeAssets } from "@/lib/store-assets";
 
 export const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Cafés", href: "/cafes" },
-  { label: "Menu", href: "/menu" },
-  { label: "Franchise", href: "/franchise" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
+  { label: "Home", labelTr: "Ana Sayfa", href: "/" },
+  { label: "Cafés", labelTr: "Kafeler", href: "/cafes" },
+  { label: "Menu", labelTr: "Menü", href: "/menu" },
+  { label: "Franchise", labelTr: "Franchise", href: "/franchise" },
+  { label: "About", labelTr: "Hakkımızda", href: "/about" },
+  { label: "Contact", labelTr: "İletişim", href: "/contact" },
 ] as const;
 
 export type Location = {
@@ -16,60 +17,35 @@ export type Location = {
   address: string;
   hours: string;
   phone: string;
+  businessUrl: string;
   mapUrl: string;
   image: string;
 };
 
 export const locations: Location[] = [
   {
-    id: "karakoy",
-    name: "Cafe Lazika Karaköy",
-    city: "Istanbul",
-    address: "Kemankeş Karamustafa Paşa Mah., 34425 Beyoğlu",
-    hours: "Daily 7:00–22:00",
-    phone: "+90 212 555 0142",
-    mapUrl: "https://maps.google.com/?q=Cafe+Lazika+Karakoy+placeholder",
-    image: "/images/istanbul1.jpg",
+    id: "maslak",
+    name: "Lazika 42 Maslak",
+    city: "İstanbul",
+    address: "Ahi Evran Cad. No:6, 42 Maslak AVM, 4. Kat, 34938 Sarıyer/İstanbul",
+    hours: "Her gün 10:00-22:00",
+    phone: "+90 533 224 14 87",
+    businessUrl: "https://www.lazika.com.tr/cafe-lazika",
+    mapUrl:
+      "https://www.google.com/maps/search/?api=1&query=Lazika+42+Maslak%2C+Ahi+Evran+Cad.+No%3A6%2C+42+Maslak+AVM%2C+Sariyer%2C+Istanbul",
+    image: "/images/istanbul6.jpg",
   },
   {
     id: "rize",
     name: "Cafe Lazika Rize",
     city: "Rize",
-    address: "Merkez, Sahil Caddesi No. 18",
-    hours: "Daily 8:00–21:00",
-    phone: "+90 464 555 0198",
-    mapUrl: "https://maps.google.com/?q=Cafe+Lazika+Rize+placeholder",
-    image: "/images/rize1.avif",
-  },
-  {
-    id: "nisantasi",
-    name: "Cafe Lazika Nişantaşı",
-    city: "Istanbul",
-    address: "Teşvikiye Mah., Fashion Ave. No. 4, Şişli",
-    hours: "Mon–Sat 7:30–23:00 · Sun 8:00–22:00",
-    phone: "+90 212 555 0176",
-    mapUrl: "https://maps.google.com/?q=Cafe+Lazika+Nisantasi+placeholder",
-    image: "/images/istanbul3.jpg",
-  },
-  {
-    id: "moda",
-    name: "Cafe Lazika Moda",
-    city: "Istanbul",
-    address: "Moda Caddesi 62, Kadıköy",
-    hours: "Daily 7:00–22:30",
-    phone: "+90 216 555 0133",
-    mapUrl: "https://maps.google.com/?q=Cafe+Lazika+Moda+placeholder",
-    image: "/images/istanbul5.jpg",
-  },
-  {
-    id: "besiktas",
-    name: "Cafe Lazika Beşiktaş",
-    city: "Istanbul",
-    address: "Sinanpaşa Mah., Barbaros Boulevard 88",
-    hours: "Daily 6:30–21:30",
-    phone: "+90 212 555 0155",
-    mapUrl: "https://maps.google.com/?q=Cafe+Lazika+Besiktas+placeholder",
-    image: "/images/istanbul6.jpg",
+    address: "Çarşı AVM, Osman Karavin Cd 2/D, 53400 Rize",
+    hours: "Her gün 08:30-00:00",
+    phone: "+90 464 715 22 27",
+    businessUrl: "https://www.lazika.com.tr/cafe-lazika",
+    mapUrl:
+      "https://www.google.com/maps/search/?api=1&query=Cafe+Lazika%2C+%C3%87ar%C5%9F%C4%B1%2C+Osman+Karavin+Cd+2%2FD%2C+53400+Rize%2C+T%C3%BCrkiye",
+    image: "/images/rize3.avif",
   },
 ];
 
@@ -238,39 +214,39 @@ export const menuCategories: MenuCategoryData[] = [
 
 export const cafeShowcaseThemes = [
   {
-    title: "Interior calm",
+    title: "Fresh tea service",
     description:
-      "Warm plaster tones, soft brass, and daylight that moves with the day—spaces designed to feel quietly luxurious.",
-    image: "/images/istanbul2.jpg",
-    alt: "Cafe interior with warm lighting and seating",
+      "Freshly brewed Lazika teas sit at the center of every café visit, from quiet mornings to long conversations.",
+    image: storeAssets.greenTeaStill,
+    alt: "Fresh Lazika green tea production",
   },
   {
-    title: "Barista craft",
+    title: "Tea from its source",
     description:
-      "Dial-in rituals, transparent sourcing notes on bar, and every drink served with intention.",
-    image: "/images/istanbul4.jpg",
-    alt: "Barista preparing coffee at the bar",
+      "The café experience stays connected to Lazika’s gardens, local production, and the people behind the tea.",
+    image: storeAssets.aboutGarden,
+    alt: "Lazika tea garden",
   },
   {
-    title: "Seating & slow hours",
+    title: "Comfortable café rooms",
     description:
-      "Banquettes for pairs, communal tables for groups, and corners for reading between meetings.",
+      "Warm seating, natural textures, and tables made for tea, daily food, and an easy pause in the day.",
     image: "/images/rize3.avif",
     alt: "Comfortable cafe seating area",
   },
   {
-    title: "Takeaway, refined",
+    title: "Daily café favorites",
     description:
-      "Ceramic-for-here, compostable-to-go, and packaging that feels as considered as the drink inside.",
-    image: "/images/rize5.avif",
-    alt: "Takeaway coffee at counter",
+      "Fresh tea service, sweets, sandwiches, and café drinks come together around Lazika’s tea-first identity.",
+    image: "/images/çayın-yanında.webp",
+    alt: "Cafe Lazika tea companions and treats",
   },
   {
-    title: "Community moments",
+    title: "Local production spirit",
     description:
-      "Cuppings, guest chefs, and open-mic nights that turn regulars into neighbors.",
-    image: "/images/rize7.avif",
-    alt: "Guests enjoying an event at the cafe",
+      "A brand built with local relationships, careful production, and respect for the labor behind every cup.",
+    image: storeAssets.imece,
+    alt: "Lazika local production and community work",
   },
 ] as const;
 
@@ -389,23 +365,24 @@ export const idealPartnerTraits = [
 ] as const;
 
 export const hqInfo = {
-  name: "Cafe Lazika Headquarters",
-  addressLines: ["Maslak Mahallesi, Business Plaza No. 7", "34485 Sarıyer, Istanbul, Türkiye"],
-  phoneDisplay: "+90 212 555 0100",
-  phoneHref: "tel:+902125550100",
-  email: "hello@cafelazika.com",
+  name: "Lazika 42 Maslak",
+  addressLines: ["Ahi Evran Cad. No:6, 42 Maslak AVM, 4. Kat", "34938 Sarıyer/İstanbul"],
+  phoneDisplay: "+90 533 224 14 87",
+  phoneHref: "tel:+905332241487",
+  email: "info@lazika.com.tr",
 } as const;
 
 export const socialLinks = [
-  { label: "Instagram", href: "https://www.instagram.com/" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/" },
+  { label: "Instagram", href: "https://www.instagram.com/cafelazika/" },
+  { label: "Facebook", href: "https://www.facebook.com/lazikacay" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/lazika" },
 ] as const;
 
 export const instagramGridImages = [
-  { src: "/images/rize2.avif", alt: "Latte art at Cafe Lazika" },
-  { src: "/images/istanbul7.jpg", alt: "Guests at a communal table" },
-  { src: "/images/rize4.avif", alt: "Pastry selection" },
-  { src: "/images/istanbul1.jpg", alt: "Exterior signage" },
-  { src: "/images/rize6.avif", alt: "Cold brew service" },
-  { src: "/images/istanbul3.jpg", alt: "Morning light in the cafe" },
+  { src: storeAssets.greenTeaStill, alt: "Lazika green tea production" },
+  { src: storeAssets.aboutGarden, alt: "Lazika tea garden" },
+  { src: storeAssets.imece, alt: "Lazika local production and community work" },
+  { src: "/images/siyah-çaylar.webp", alt: "Lazika black tea collection" },
+  { src: "/images/hediyelik-çaylar.webp", alt: "Lazika tea gift sets" },
+  { src: "/images/çayın-yanında.webp", alt: "Cafe Lazika tea companions" },
 ] as const;

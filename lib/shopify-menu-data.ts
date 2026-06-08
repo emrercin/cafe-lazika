@@ -3,8 +3,8 @@
 export type ShopifyMenuItem = {
   name: string;
   description: string;
-  price: number;
-  href: string;
+  price?: number;
+  href?: string;
   image: string;
   available: boolean;
 };
@@ -16,7 +16,7 @@ export type ShopifyMenuCategory = {
   items: ShopifyMenuItem[];
 };
 
-export const shopifyMenuCategories = [
+const rawShopifyMenuCategories = [
   {
     "slug": "siyah-cay",
     "title": "Siyah Çay",
@@ -646,3 +646,87 @@ export const shopifyMenuCategories = [
     ]
   }
 ] satisfies ShopifyMenuCategory[];
+
+const cafeMenuCategory: ShopifyMenuCategory = {
+  slug: "coffee-and-sandwiches",
+  title: "Coffee & Sandwiches",
+  description: "Freshly prepared coffee and savory café staples served at Cafe Lazika.",
+  items: [
+    {
+      name: "Lazika Espresso",
+      description: "A focused café classic with a rounded body and clean finish.",
+      image: "/images/istanbul4.jpg",
+      available: true,
+    },
+    {
+      name: "Fresh Latte",
+      description: "Silky milk, balanced espresso, and a smooth everyday profile.",
+      image: "/images/istanbul5.jpg",
+      available: true,
+    },
+    {
+      name: "Cold Coffee",
+      description: "Chilled coffee service for warm afternoons and long conversations.",
+      image: "/images/rize3.avif",
+      available: true,
+    },
+    {
+      name: "Grilled Cheese Sandwich",
+      description: "Warm, crisp, and made for the tea or coffee beside it.",
+      image: "/images/istanbul6.jpg",
+      available: true,
+    },
+    {
+      name: "Chicken Sandwich",
+      description: "A fresh savory option for lunch breaks and café tables.",
+      image: "/images/istanbul7.jpg",
+      available: true,
+    },
+    {
+      name: "Seasonal Sandwich",
+      description: "Prepared with the day’s fresh ingredients at Cafe Lazika.",
+      image: "/images/rize6.avif",
+      available: true,
+    },
+  ],
+};
+
+export const shopifyMenuCategories = rawShopifyMenuCategories.reduce<ShopifyMenuCategory[]>(
+  (categories, category) => {
+    if (category.slug === "hediye") {
+      const existingGiftCategory = categories.find((item) => item.slug === "hediyelik");
+
+      if (existingGiftCategory) {
+        existingGiftCategory.items.push(...category.items);
+      } else {
+        categories.push({
+          ...category,
+          slug: "hediyelik",
+          title: "Hediyelik",
+          description: "Gift-ready Lazika products, curated tea boxes, and special-format tea selections.",
+        });
+      }
+
+      return categories;
+    }
+
+    if (category.slug === "hediyelik") {
+      const existingGiftCategory = categories.find((item) => item.slug === "hediyelik");
+
+      if (existingGiftCategory) {
+        existingGiftCategory.items.push(...category.items);
+      } else {
+        categories.push({
+          ...category,
+          description: "Gift-ready Lazika products, curated tea boxes, and special-format tea selections.",
+        });
+      }
+
+      return categories;
+    }
+
+    categories.push(category);
+    return categories;
+  },
+  [cafeMenuCategory],
+);

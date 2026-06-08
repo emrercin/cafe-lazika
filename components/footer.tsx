@@ -1,22 +1,38 @@
+"use client";
+
+import Image from "next/image";
 import Link from "next/link";
 import { navLinks, hqInfo, socialLinks } from "@/lib/brand-data";
+import { useLocale } from "@/lib/locale-context";
+import { logoPath } from "@/lib/site-images";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const { locale, t } = useLocale();
 
   return (
     <footer className="border-t border-border bg-primary text-primary-foreground">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
-            <p className="font-heading text-2xl font-semibold tracking-tight">Cafe Lazika</p>
+            <Link
+              href="/"
+              className="inline-flex focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Image
+                src={logoPath}
+                alt="Cafe Lazika"
+                width={150}
+                height={70}
+                className="h-14 w-auto object-contain"
+              />
+            </Link>
             <p className="mt-4 max-w-md text-sm leading-relaxed text-primary-foreground/85">
-              Thoughtful coffee, welcoming rooms, and franchise partnerships built on operational clarity.
-              Visit us in cafés—retail lives on our partner store.
+              {t.chrome.footer}
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Explore</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{t.chrome.explore}</p>
             <nav className="mt-4 flex flex-col gap-2 text-sm" aria-label="Footer">
               {navLinks.map((l) => (
                 <Link
@@ -24,13 +40,13 @@ export function Footer() {
                   href={l.href}
                   className="text-primary-foreground/90 transition hover:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
-                  {l.label}
+                  {locale === "tr" ? l.labelTr : l.label}
                 </Link>
               ))}
             </nav>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">Headquarters</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent">{t.chrome.headquarters}</p>
             <address className="mt-4 not-italic text-sm leading-relaxed text-primary-foreground/85">
               {hqInfo.name}
               <br />
@@ -63,12 +79,12 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-primary-foreground/15 pt-8 text-xs text-primary-foreground/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {year} Cafe Lazika. All rights reserved.</p>
+          <p>© {year} Cafe Lazika. {t.chrome.rights}</p>
           <Link
             href="/privacy"
             className="underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Privacy
+            {t.chrome.privacy}
           </Link>
         </div>
       </div>

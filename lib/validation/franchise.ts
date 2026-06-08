@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const investmentRanges = [
-  "Under $150k",
+  "0 - $150k",
   "$150k – $350k",
   "$350k – $600k",
   "$600k+",

@@ -2,9 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, Clock } from "lucide-react";
 import type { Location } from "@/lib/brand-data";
+import { useLocale } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
 
 export function LocationCard({ location, className }: { location: Location; className?: string }) {
+  const { locale } = useLocale();
+
   return (
     <article
       className={cn(
@@ -31,7 +34,7 @@ export function LocationCard({ location, className }: { location: Location; clas
           </li>
           <li className="flex gap-2">
             <Clock className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-            <span>{location.hours}</span>
+            <span>{locale === "tr" ? location.hours : location.hours.replace("Her gün", "Daily")}</span>
           </li>
           <li className="flex gap-2">
             <Phone className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
@@ -43,14 +46,14 @@ export function LocationCard({ location, className }: { location: Location; clas
             </a>
           </li>
         </ul>
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Link
             href={location.mapUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-background px-5 text-sm font-medium transition hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
-            Open in Google Maps
+            {locale === "tr" ? "Google Maps'te aç" : "Open in Google Maps"}
           </Link>
         </div>
       </div>

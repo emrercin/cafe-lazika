@@ -11,10 +11,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { navLinks } from "@/lib/brand-data";
 import { cn } from "@/lib/utils";
 import { logoPath } from "@/lib/site-images";
+import { useLocale } from "@/lib/locale-context";
 
 export function Header() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { locale, setLocale, t } = useLocale();
 
   return (
     <>
@@ -29,9 +31,9 @@ export function Header() {
               <Image
                 src={logoPath}
                 alt="Cafe Lazika"
-                width={120}
-                height={40}
-                className="h-9 w-auto object-contain"
+                width={160}
+                height={54}
+                className="h-11 w-auto object-contain sm:h-12"
                 priority
               />
             </Link>
@@ -48,21 +50,45 @@ export function Header() {
                       active && "bg-muted text-foreground",
                     )}
                   >
-                    {item.label}
+                    {locale === "tr" ? item.labelTr : item.label}
                   </Link>
                 );
               })}
             </nav>
 
             <div className="flex items-center gap-2">
+              <div
+                className="hidden h-10 shrink-0 items-stretch rounded-full border border-border bg-card p-1 shadow-sm sm:flex"
+                role="group"
+                aria-label={t.chrome.language}
+              >
+                {(["tr", "en"] as const).map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setLocale(option)}
+                    className={cn(
+                      "min-w-10 rounded-full px-2 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                      locale === option
+                        ? "bg-primary text-primary-foreground shadow-sm"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    )}
+                    aria-pressed={locale === option}
+                  >
+                    {option.toUpperCase()}
+                  </button>
+                ))}
+              </div>
               <Link
-                href="/franchise#franchise-application"
+                href="https://lazika.com.tr"
+                target="_blank"
+                rel="noopener noreferrer"
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "hidden rounded-full px-5 sm:inline-flex",
                 )}
               >
-                Apply for Franchise
+                {t.chrome.apply}
               </Link>
               <button
                 type="button"
@@ -72,13 +98,18 @@ export function Header() {
                 onClick={() => setMobileOpen(true)}
               >
                 <Menu className="size-5" aria-hidden />
-                <span className="sr-only">Open menu</span>
+                <span className="sr-only">{t.chrome.openMenu}</span>
               </button>
             </div>
           </div>
         </header>
       </div>
-      <MobileMenu open={mobileOpen} onClose={() => setMobileOpen(false)} />
+      <MobileMenu
+        locale={locale}
+        onLocaleChange={setLocale}
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+      />
     </>
   );
 }

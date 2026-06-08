@@ -6,11 +6,13 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLocale } from "@/lib/locale-context";
 import { newsletterSchema, type NewsletterPayload } from "@/lib/validation/newsletter";
 
 export function NewsletterSignup() {
   const [status, setStatus] = useState<"idle" | "ok" | "err">("idle");
   const [msg, setMsg] = useState("");
+  const { locale } = useLocale();
 
   const form = useForm<NewsletterPayload>({
     resolver: zodResolver(newsletterSchema),
@@ -28,11 +30,11 @@ export function NewsletterSignup() {
     const data = (await res.json()) as { ok: boolean; message?: string };
     if (!res.ok || !data.ok) {
       setStatus("err");
-      setMsg(data.message ?? "Could not subscribe. Try again.");
+      setMsg(locale === "tr" ? "Abonelik eklenemedi. Lütfen tekrar deneyin." : data.message ?? "Could not subscribe. Try again.");
       return;
     }
     setStatus("ok");
-    setMsg(data.message ?? "You are subscribed.");
+    setMsg(locale === "tr" ? "Kaydınız alındı. Cafe Lazika haberleri için gelen kutunuzu takip edin." : data.message ?? "You are subscribed.");
     form.reset();
   });
 
@@ -42,16 +44,18 @@ export function NewsletterSignup() {
         <div className="flex flex-col gap-8 rounded-2xl border border-border bg-card p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-10">
           <div className="max-w-xl">
             <h2 id="newsletter-heading" className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">
-              Letters from the roastery
+              {locale === "tr" ? "Cafe Lazika'dan haberler" : "Letters from the roastery"}
             </h2>
             <p className="mt-2 text-muted-foreground">
-              Seasonal menus, new café openings, and franchise news—no clutter, one thoughtful note a month.
+              {locale === "tr"
+                ? "Yeni şubeler, menüden haberler ve franchise duyuruları. Sadece gerektiğinde, kısa ve net."
+                : "Seasonal menus, new café openings, and franchise news; no clutter, one thoughtful note a month."}
             </p>
           </div>
           <form onSubmit={onSubmit} className="flex w-full max-w-md flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1 space-y-2">
               <Label htmlFor="news-email" className="sr-only">
-                Email
+                {locale === "tr" ? "E-posta" : "Email"}
               </Label>
               <Input
                 id="news-email"
@@ -64,7 +68,7 @@ export function NewsletterSignup() {
               <p className="text-sm text-destructive">{form.formState.errors.email?.message}</p>
             </div>
             <Button type="submit" size="lg" className="h-11 shrink-0 rounded-full px-6" disabled={form.formState.isSubmitting}>
-              {form.formState.isSubmitting ? "…" : "Join"}
+              {form.formState.isSubmitting ? "..." : locale === "tr" ? "Katıl" : "Join"}
             </Button>
           </form>
         </div>

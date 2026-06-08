@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { trackFranchiseEvent } from "@/lib/analytics";
+import { useLocale } from "@/lib/locale-context";
 import {
   franchiseSchema,
   investmentRanges,
@@ -44,6 +45,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
   const [serverMessage, setServerMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const trackedStart = useRef(false);
+  const { locale, t } = useLocale();
 
   const form = useForm<FranchisePayload>({
     resolver: zodResolver(franchiseSchema),
@@ -52,8 +54,8 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
 
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
   const submitLabel = useMemo(
-    () => (form.formState.isSubmitting ? "Submitting…" : "Submit application"),
-    [form.formState.isSubmitting],
+    () => (form.formState.isSubmitting ? t.forms.submitting : t.forms.submitApplication),
+    [form.formState.isSubmitting, t.forms.submitApplication, t.forms.submitting],
   );
 
   const handleStart = () => {
@@ -76,7 +78,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
     const payload = (await response.json()) as ApiReply;
 
     if (!response.ok || !payload.ok) {
-      setServerMessage(payload.message || "Please try again.");
+      setServerMessage(locale === "tr" ? "Lütfen formu kontrol edip tekrar deneyin." : payload.message || "Please try again.");
       trackFranchiseEvent("franchise_form_error");
       if (payload.errors) {
         Object.entries(payload.errors).forEach(([field, messages]) => {
@@ -89,7 +91,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
     }
 
     setIsSuccess(true);
-    setServerMessage(payload.message);
+    setServerMessage(locale === "tr" ? "Teşekkürler. Franchise ekibimiz kısa süre içinde sizinle iletişime geçecek." : payload.message);
     form.reset(defaultValues);
     trackFranchiseEvent("franchise_form_success");
   });
@@ -102,10 +104,10 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
         role="status"
         aria-live="polite"
       >
-        <h2 className="font-heading text-2xl font-semibold text-foreground">Application received</h2>
+        <h2 className="font-heading text-2xl font-semibold text-foreground">{t.forms.applicationReceived}</h2>
         <p className="mt-3 text-muted-foreground">{serverMessage}</p>
         <Button type="button" variant="outline" className="mt-6 rounded-full" onClick={() => setIsSuccess(false)}>
-          Submit another inquiry
+          {t.forms.submitAnother}
         </Button>
       </div>
     );
@@ -113,15 +115,13 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
 
   return (
     <div id={id} className="scroll-mt-36 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-10">
-      <h2 className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">Franchise application</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Share a detailed note—we reply to serious inquiries within two business days.
-      </p>
+      <h2 className="font-heading text-2xl font-semibold text-foreground sm:text-3xl">{t.forms.franchiseTitle}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">{t.forms.franchiseHelp}</p>
 
       <form className={cn("mt-8 space-y-5")} onSubmit={onSubmit} noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="fr-fullName">Full name *</Label>
+            <Label htmlFor="fr-fullName">{t.forms.fullName}</Label>
             <Input
               id="fr-fullName"
               autoComplete="name"
@@ -132,7 +132,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
             <p className="text-sm text-destructive">{form.formState.errors.fullName?.message}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="fr-email">Email *</Label>
+            <Label htmlFor="fr-email">{t.forms.email}</Label>
             <Input
               id="fr-email"
               type="email"
@@ -147,7 +147,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="fr-phone">Phone *</Label>
+            <Label htmlFor="fr-phone">{t.forms.phone}</Label>
             <Input
               id="fr-phone"
               type="tel"
@@ -159,7 +159,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
             <p className="text-sm text-destructive">{form.formState.errors.phone?.message}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="fr-country">Country *</Label>
+            <Label htmlFor="fr-country">{t.forms.country}</Label>
             <Input id="fr-country" {...form.register("country")} onFocus={handleStart} className="min-h-10" />
             <p className="text-sm text-destructive">{form.formState.errors.country?.message}</p>
           </div>
@@ -167,7 +167,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="fr-city">City of interest *</Label>
+            <Label htmlFor="fr-city">{t.forms.city}</Label>
             <Input
               id="fr-city"
               {...form.register("cityOfInterest")}
@@ -177,7 +177,7 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
             <p className="text-sm text-destructive">{form.formState.errors.cityOfInterest?.message}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="fr-investment">Investment budget *</Label>
+            <Label htmlFor="fr-investment">{t.forms.investment}</Label>
             <select
               id="fr-investment"
               className={selectClass}
@@ -195,12 +195,12 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
         </div>
 
         <fieldset className="space-y-2">
-          <legend className="text-sm font-medium">Do you already have a location? *</legend>
+          <legend className="text-sm font-medium">{t.forms.hasLocation}</legend>
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             {([
-              { value: "yes", label: "Yes, secured or in negotiation" },
-              { value: "no", label: "No, searching with your guidance" },
-              { value: "searching", label: "Exploring multiple trade areas" },
+              { value: "yes", label: t.forms.locationOptions[0] },
+              { value: "no", label: t.forms.locationOptions[1] },
+              { value: "searching", label: t.forms.locationOptions[2] },
             ] as const).map((opt) => (
               <label
                 key={opt.value}
@@ -221,25 +221,25 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
         </fieldset>
 
         <div className="space-y-2">
-          <Label htmlFor="fr-exp">Business experience *</Label>
+          <Label htmlFor="fr-exp">{t.forms.experience}</Label>
           <Textarea
             id="fr-exp"
             rows={4}
             {...form.register("businessExperience")}
             onFocus={handleStart}
-            placeholder="Operations, hospitality, P&L ownership, team size…"
+            placeholder={t.forms.experiencePlaceholder}
           />
           <p className="text-sm text-destructive">{form.formState.errors.businessExperience?.message}</p>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="fr-message">Message *</Label>
+          <Label htmlFor="fr-message">{t.forms.message}</Label>
           <Textarea
             id="fr-message"
             rows={4}
             {...form.register("message")}
             onFocus={handleStart}
-            placeholder="Timeline goals, partners, and what draws you to Cafe Lazika."
+            placeholder={t.forms.messagePlaceholder}
           />
           <p className="text-sm text-destructive">{form.formState.errors.message?.message}</p>
         </div>
@@ -261,9 +261,9 @@ export function FranchiseApplicationForm({ id = "franchise-application" }: { id?
             onFocus={handleStart}
           />
           <span>
-            I agree to be contacted about franchise opportunities and accept the{" "}
+            {t.forms.franchiseConsentPrefix}{" "}
             <a href="/privacy" className="font-medium underline underline-offset-4">
-              privacy terms
+              {t.forms.privacyTerms}
             </a>
             . *
           </span>
