@@ -7,7 +7,6 @@ import { Menu } from "lucide-react";
 import { useState } from "react";
 import { AnnouncementBar } from "@/components/announcement-bar";
 import { MobileMenu } from "@/components/mobile-menu";
-import { buttonVariants } from "@/components/ui/button";
 import { navLinks } from "@/lib/brand-data";
 import { cn } from "@/lib/utils";
 import { logoPath } from "@/lib/site-images";
@@ -22,7 +21,7 @@ export function Header() {
     <>
       <div className="sticky top-0 z-40 w-full">
         <AnnouncementBar />
-        <header className="border-b border-border/80 bg-background/90 shadow-sm backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+        <header className="bg-transparent">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <Link
               href="/"
@@ -79,20 +78,9 @@ export function Header() {
                   </button>
                 ))}
               </div>
-              <Link
-                href="https://lazika.com.tr"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "hidden rounded-full px-5 sm:inline-flex",
-                )}
-              >
-                {t.chrome.apply}
-              </Link>
               <button
                 type="button"
-                className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground lg:hidden"
+                className="inline-flex size-11 items-center justify-center rounded-full border border-border bg-transparent text-foreground transition hover:bg-muted lg:hidden"
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-navigation"
                 onClick={() => setMobileOpen(true)}
