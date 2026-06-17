@@ -22,21 +22,7 @@ export function Header() {
       <div className="sticky top-0 z-40 w-full">
         <AnnouncementBar />
         <header className="bg-transparent">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-            <Link
-              href="/"
-              className="flex shrink-0 items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <Image
-                src={logoPath}
-                alt="Cafe Lazika"
-                width={160}
-                height={54}
-                className="h-11 w-auto object-contain sm:h-12"
-                priority
-              />
-            </Link>
-
+          <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
             <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
               {navLinks.map((item) => {
                 const active = pathname === item.href;
@@ -54,6 +40,20 @@ export function Header() {
                 );
               })}
             </nav>
+
+            <Link
+              href="/"
+              className="absolute left-1/2 -translate-x-1/2 flex shrink-0 items-center gap-2 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Image
+                src={logoPath}
+                alt="Cafe Lazika"
+                width={160}
+                height={54}
+                className="h-11 w-auto object-contain sm:h-12"
+                priority
+              />
+            </Link>
 
             <div className="flex items-center gap-2">
               <div
